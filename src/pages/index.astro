@@ -1,0 +1,48 @@
+---
+import Navigation from '../components/Navigation.jsx';
+import Portrait from '../components/Portrait.jsx';
+import NetworkMap from '../components/NetworkMap.jsx';
+import { projects } from '../projects.js';
+import '../styles/portfolio.css';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const linkedin = 'https://linkedin.com/in/reski-farras-adiefa-113409315/';
+const roles = [
+ ['Mei 2026 – sekarang','Internship Research Assistant','Adaptive Network Laboratory · Telkom University','Menyiapkan lingkungan simulasi jaringan, menguji topologi, dan menganalisis performanya.'],
+ ['Feb 2026 – sekarang','IEEE Student Branch','Creative & Information · Telkom University','Mengelola konsistensi brand digital dan berkolaborasi membuat materi promosi organisasi.'],
+ ['Des 2024 – Jun 2025','ML Study Group','Google Developer Groups on Campus','Mempelajari fundamental AI dan membangun implementasi machine learning bersama kelompok studi.']
+];
+---
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Reski Farras Adiefa — Portfolio</title><meta name="description" content="Portofolio Reski Farras Adiefa. Proyek software-defined networking, infrastruktur cloud, dan machine learning di Telkom University."/>
+<link rel="icon" href={base+'images/person.png'}/></head><body>
+<a class="skip" href="#work">Langsung ke proyek</a>
+<Navigation client:load cvUrl={base+'cv-reski.pdf'}/>
+<main class="wrapper">
+<section id="home" class="hero">
+<div><p class="kicker"><i/>Teknik Telekomunikasi · Telkom University</p>
+<h1>Reski Farras<br/><em>Adiefa</em><span class="stop">.</span></h1>
+<p class="intro">Saya membangun jaringan yang bisa diprogram, dari topologi SDN hingga infrastruktur cloud.</p>
+<div class="actions"><a class="primary" href="#work">Lihat proyek <span>↘</span></a><a class="textlink" href={linkedin}>LinkedIn ↗</a></div></div>
+<NetworkMap client:load/>
+</section>
+<section id="about" class="about-section" aria-labelledby="about-title">
+  <div class="about-story">
+    <h2 id="about-title">About me<span>.</span></h2>
+    <p class="about-lead">Halo, gue Reski. Gue suka ngulik apa yang terjadi setelah kita menekan tombol <em>kirim</em>.</p>
+    <p>Di layar, pesannya sampai dalam sekejap. Di baliknya, ada paket yang harus mencari jalan, server yang menjawab, dan sesekali konfigurasi yang bikin gue bengong setengah jam. Bagian terakhir itu biasanya jadi awal eksperimen baru.</p>
+    <p>Kalau lagi di depan laptop, gue senang bikin topologi kecil, memutus satu jalur, lalu melihat ke mana trafik berpindah. Belakangan, ini beberapa alat yang sering gue pakai:</p>
+    <ul class="about-tools">{['Python', 'Mininet', 'Docker', 'Ryu Controller', 'Linux', 'Django'].map(tool => <li>{tool}</li>)}</ul>
+  </div>
+  <Portrait client:load src={base+'images/profil.jpeg'}/>
+</section>
+<section id="work"><div class="section-head"><h2>Featured projects<span>.</span></h2><a class="textlink" href={base+'PORTOFOLIO.pdf'}>Portofolio PDF ↗</a></div>
+<div class="grid">{projects.map((p,i)=><article id={p.id} class={'project '+p.color}>
+<div class={'art art-'+i} aria-hidden="true"><div class="diagram"><i/><i/><i/><i/><i/></div></div>
+<div class="card-body"><small>{p.field}</small><h3>{p.title}</h3><p>{p.description}</p><div class="tags">{p.tools.map(t=><span>{t}</span>)}</div>
+<details><summary>Detail proyek</summary><p>{p.detail}</p></details></div></article>)}</div></section>
+
+<section id="experience" class="split"><div><p class="section-label">Perjalanan</p><h2>Experience<span>.</span></h2></div><div>{roles.map(([date,title,org,desc])=><div class="role"><small>{date}</small><h3>{title}</h3><strong>{org}</strong><p>{desc}</p></div>)}</div></section>
+<section id="contact" class="contact"><div><p class="section-label">Bandung, Indonesia</p><h2>Get in touch<span>.</span></h2></div><div><a class="textlink" href="mailto:adiefareski02@gmail.com">adiefareski02@gmail.com ↗</a><br/><a class="textlink" href={linkedin}>LinkedIn ↗</a></div></section>
+</main><footer class="wrapper">© 2026 Reski Farras Adiefa <a href="#home">Kembali ke atas ↑</a></footer><script>import '../motion';</script></body></html>
+
