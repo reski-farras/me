@@ -1,0 +1,98 @@
+---
+const experiences = [
+  {
+    label: 'Research Assistant', title: 'Research Assistant · Open RAN',
+    date: 'Juni 2026 – sekarang',
+    organization: 'Adaptive Network Laboratory · Telkom University',
+    description: 'Gue menelusuri satu pertanyaan: apa yang terjadi pada koneksi pengguna saat berpindah sel? Di Adaptive, gue membandingkan cara paper Open RAN menguji handover lewat simulasi, emulasi, dan testbed radio. Dari situ, gue menyusun skenario uji dan memilih metrik seperti durasi interupsi dan keberhasilan handover.',
+    color: 'blue',
+  },
+  {
+    label: 'Internship Research', title: 'Internship Research Assistant',
+    date: 'Mei 2026 – sekarang', organization: 'Adaptive Network Laboratory · Telkom University',
+    description: 'Menyiapkan lingkungan simulasi jaringan, menguji topologi, dan menganalisis performanya.',
+    color: 'green',
+  },
+  {
+    label: 'IEEE SB', title: 'IEEE Student Branch',
+    date: 'Feb 2026 – sekarang', organization: 'Creative & Information · Telkom University',
+    description: 'Mengelola konsistensi brand digital dan berkolaborasi membuat materi promosi organisasi.',
+    color: 'gold',
+  },
+  {
+    label: 'Google Developer Group on Campus', title: 'ML Study Group',
+    date: 'Des 2024 – Jun 2025', organization: 'Google Developer Groups on Campus',
+    description: 'Mempelajari fundamental AI dan membangun implementasi machine learning bersama kelompok studi.',
+    color: 'coral',
+  },
+];
+---
+<section id="experience" class="experience-section" aria-labelledby="experience-title">
+  <div class="experience-heading">
+    <h2 id="experience-title">Experience<span>.</span></h2>
+    <p>Sorot atau ketuk satu titik untuk lihat ceritanya.</p>
+  </div>
+  <div class="journey" data-color={experiences[0].color}>
+    <div class="stops" role="group" aria-label="Pilih pengalaman">
+      {experiences.map((item, index) => (
+        <button type="button" class="station" data-color={item.color}
+          id={'stop-' + index} aria-controls={'story-' + index} aria-pressed={index === 0 ? 'true' : 'false'}>
+          <span class="station-dot" aria-hidden="true"></span>{item.label}
+        </button>
+      ))}
+    </div>
+    <div class="stories">
+      {experiences.map((item, index) => (
+        <article id={'story-' + index} class="station-card"
+          aria-labelledby={'stop-' + index} hidden={index !== 0}>
+          {item.date && <small>{item.date}</small>}
+          <h3>{item.title}</h3><strong>{item.organization}</strong><p>{item.description}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+<script>
+  const stops = document.querySelectorAll<HTMLButtonElement>('.stops .station');
+  function select(current: HTMLButtonElement) {
+    const journey = current.closest<HTMLElement>('.journey');
+    if (journey) journey.dataset.color = current.dataset.color;
+    for (const stop of stops) {
+      const active = stop === current;
+      stop.setAttribute('aria-pressed', String(active));
+      const card = document.getElementById(stop.getAttribute('aria-controls')!);
+      if (card) card.hidden = !active;
+    }
+  }
+  for (const stop of stops) {
+    stop.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') select(stop);
+    });
+    stop.addEventListener('focus', () => select(stop));
+    stop.addEventListener('click', () => select(stop));
+  }
+</script>
+<style>
+.experience-section{padding:clamp(48px,7vw,92px) 0;border-top:1px solid var(--line)}
+.experience-heading{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.experience-heading p{margin:0;color:var(--muted);font-size:.9rem}
+
+.journey { display: grid; grid-template-columns: minmax(185px, .8fr) minmax(0, 2fr); gap: clamp(24px, 5vw, 72px); align-items: start; margin-top: 32px; }
+.stops { display: flex; flex-direction: column; position: relative; }
+.stops::before { content: ''; position: absolute; inset: 26px auto 26px 13px; width: 2px; background: var(--line); }
+[data-color="blue"] { --ink: #285eca; --wash: #eff5ff; }
+[data-color="green"] { --ink: #188054; --wash: #eef8f2; }
+[data-color="gold"] { --ink: #976208; --wash: #fff7e6; }
+[data-color="coral"] { --ink: #ba483d; --wash: #fff1ec; }
+.station { position: relative; display: flex; align-items: center; gap: 14px; min-height: 52px; border: 0; background: transparent; padding: 8px 0; text-align: left; font-weight: 650; }
+.station-dot { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--wash); border: 1px solid var(--ink); }
+.station-dot::after { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); }
+.station[aria-pressed=true] { color: var(--ink); }
+.station[aria-pressed=true] .station-dot { box-shadow: 0 0 0 4px var(--wash); }
+.journey { padding: clamp(18px, 3vw, 32px); background: var(--wash); border-inline-start: 3px solid var(--ink); border-radius: 0 14px 14px 0; }
+.station-card h3 { margin: 3px 0 7px; }
+.station-card strong, .station-card small { display: block; color: var(--ink); }
+.station-card strong { font-size: .9rem; }
+.station-card p { margin: 12px 0 0; max-width: 75ch; color: #344356; }
+@media(max-width:600px) { .journey { grid-template-columns: 1fr; gap: 12px; margin-top: 20px; } }
+</style>
