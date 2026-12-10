@@ -1,4 +1,5 @@
 ---
+import Experience from '../components/Experience.astro';
 import Navigation from '../components/Navigation.jsx';
 import Portrait from '../components/Portrait.jsx';
 import NetworkMap from '../components/NetworkMap.jsx';
@@ -6,11 +7,6 @@ import { projects } from '../projects.js';
 import '../styles/portfolio.css';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const linkedin = 'https://linkedin.com/in/reski-farras-adiefa-113409315/';
-const roles = [
- ['Mei 2026 – sekarang','Internship Research Assistant','Adaptive Network Laboratory · Telkom University','Menyiapkan lingkungan simulasi jaringan, menguji topologi, dan menganalisis performanya.'],
- ['Feb 2026 – sekarang','IEEE Student Branch','Creative & Information · Telkom University','Mengelola konsistensi brand digital dan berkolaborasi membuat materi promosi organisasi.'],
- ['Des 2024 – Jun 2025','ML Study Group','Google Developer Groups on Campus','Mempelajari fundamental AI dan membangun implementasi machine learning bersama kelompok studi.']
-];
 ---
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -42,7 +38,7 @@ const roles = [
 <div class="card-body"><small>{p.field}</small><h3>{p.title}</h3><p>{p.description}</p><div class="tags">{p.tools.map(t=><span>{t}</span>)}</div>
 <details><summary>Detail proyek</summary><p>{p.detail}</p></details></div></article>)}</div></section>
 
-<section id="experience" class="split"><div><p class="section-label">Perjalanan</p><h2>Experience<span>.</span></h2></div><div>{roles.map(([date,title,org,desc])=><div class="role"><small>{date}</small><h3>{title}</h3><strong>{org}</strong><p>{desc}</p></div>)}</div></section>
+<Experience />
 <section id="contact" class="contact"><div><p class="section-label">Bandung, Indonesia</p><h2>Get in touch<span>.</span></h2></div><div><a class="textlink" href="mailto:adiefareski02@gmail.com">adiefareski02@gmail.com ↗</a><br/><a class="textlink" href={linkedin}>LinkedIn ↗</a></div></section>
 </main><footer class="wrapper">© 2026 Reski Farras Adiefa <a href="#home">Kembali ke atas ↑</a></footer><script>import '../motion';</script></body></html>
 

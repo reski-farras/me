@@ -1,0 +1,96 @@
+---
+const experiences = [
+  {
+    label: 'Riset Open RAN', title: 'Research Assistant · Open RAN',
+    organization: 'Adaptive Network Laboratory · Telkom University',
+    description: 'Gue menelusuri satu pertanyaan: apa yang terjadi pada koneksi pengguna saat berpindah sel? Di Adaptive, gue membandingkan cara paper Open RAN menguji handover lewat simulasi, emulasi, dan testbed radio. Dari situ, gue menyusun skenario uji dan memilih metrik seperti durasi interupsi dan keberhasilan handover.',
+    color: 'blue',
+  },
+  {
+    label: 'Riset jaringan', title: 'Internship Research Assistant',
+    date: 'Mei 2026 – sekarang', organization: 'Adaptive Network Laboratory · Telkom University',
+    description: 'Menyiapkan lingkungan simulasi jaringan, menguji topologi, dan menganalisis performanya.',
+    color: 'green',
+  },
+  {
+    label: 'IEEE Student Branch', title: 'IEEE Student Branch',
+    date: 'Feb 2026 – sekarang', organization: 'Creative & Information · Telkom University',
+    description: 'Mengelola konsistensi brand digital dan berkolaborasi membuat materi promosi organisasi.',
+    color: 'gold',
+  },
+  {
+    label: 'ML Study Group', title: 'ML Study Group',
+    date: 'Des 2024 – Jun 2025', organization: 'Google Developer Groups on Campus',
+    description: 'Mempelajari fundamental AI dan membangun implementasi machine learning bersama kelompok studi.',
+    color: 'coral',
+  },
+];
+---
+<section id="experience" class="experience-section" aria-labelledby="experience-title">
+  <div class="experience-heading">
+    <h2 id="experience-title">Experience<span>.</span></h2>
+    <p>Sorot atau ketuk satu titik untuk lihat ceritanya.</p>
+  </div>
+  <div class="journey">
+    {experiences.map((item,index) => <details class={'station '+item.color} name="experience-station">
+      <summary>
+        <span class="station-dot" aria-hidden="true"></span>
+        <span>{item.label}</span>
+      </summary>
+      <div class="station-card">
+        {item.date && <small>{item.date}</small>}
+        <h3>{item.title}</h3>
+        <strong>{item.organization}</strong>
+        <p>{item.description}</p>
+      </div>
+    </details>)}
+  </div>
+</section>
+<script>
+  const stations = document.querySelectorAll<HTMLDetailsElement>('.station');
+  for (const station of stations) {
+    const summary = station.querySelector('summary')!;
+    let pinned = false;
+    function reveal() {
+      for (const other of stations) if (other !== station) other.open = false;
+      station.open = true;
+    }
+    station.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') reveal();
+    });
+    station.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'mouse' && !pinned && !summary.matches(':focus-visible')) station.open = false;
+    });
+    summary.addEventListener('focus', () => { if (summary.matches(':focus-visible')) reveal(); });
+    summary.addEventListener('click', event => {
+      event.preventDefault();
+      pinned = !pinned;
+      if (pinned) reveal();
+      else station.open = false;
+    });
+    summary.addEventListener('blur', () => { pinned = false; station.open = false; });
+    station.addEventListener('toggle', () => { if (!station.open) pinned = false; });
+    summary.addEventListener('keydown', event => {
+      if (event.key === 'Escape') { pinned = false; station.open = false; }
+    });
+  }
+</script>
+<style>
+.experience-section{padding:clamp(48px,7vw,92px) 0;border-top:1px solid var(--line)}
+.experience-heading{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.experience-heading p{margin:0;color:var(--muted);font-size:.9rem}
+.journey{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;margin-top:32px}
+.station{--ink:#285eca;--wash:#eff5ff;margin:0;padding:0;border:0}
+.station.green{--ink:#188054;--wash:#eef8f2}.station.gold{--ink:#976208;--wash:#fff7e6}.station.coral{--ink:#ba483d;--wash:#fff1ec}
+.station summary{display:flex;position:relative;flex-direction:column;align-items:flex-start;gap:12px;padding:10px 6px 14px 0;font-weight:650;font-size:1rem;cursor:pointer;list-style:none}
+.station summary::-webkit-details-marker{display:none}
+.station+.station summary:before{content:"";position:absolute;top:23px;right:100%;width:calc(100% - 26px);height:2px;background:var(--line)}
+.station-dot{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--wash);border:1px solid var(--ink);transition:transform .18s}
+.station-dot:after{content:"";width:12px;height:12px;background:var(--ink);border-radius:50%}
+.station[open] .station-dot{transform:scale(1.14);box-shadow:0 0 0 4px var(--wash)}.station[open] summary{color:var(--ink)}
+.station-card{margin-top:12px;padding:clamp(18px,3vw,32px);background:var(--wash);border-left:3px solid var(--ink);border-radius:0 14px 14px 0}
+.station-card h3{margin:3px 0 7px}.station-card strong,.station-card small{display:block;color:var(--ink)}.station-card strong{font-size:.9rem}.station-card p{margin:12px 0 0;max-width:75ch;color:#344356}
+@media(min-width:701px){.station-card{width:400%}.station:nth-child(2) .station-card{margin-left:-100%}.station:nth-child(3) .station-card{margin-left:-200%}.station:nth-child(4) .station-card{margin-left:-300%}}
+@media(max-width:700px){.journey{display:block;margin:22px 0 0 2px}.station{position:relative}.station:not(:last-child):before{content:"";position:absolute;left:13px;top:22px;bottom:-20px;width:2px;background:var(--line)}.station summary{flex-direction:row;align-items:center;padding:12px 0;gap:14px}.station+.station summary:before{display:none}.station-card{margin:0 0 10px 42px}}
+@media(prefers-reduced-motion:reduce){.station-dot{transition:none}}
+</style>
