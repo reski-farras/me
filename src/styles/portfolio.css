@@ -5,6 +5,13 @@
 @media(max-width:680px){nav{height:62px}.toggle{display:block}.links{display:none;position:absolute;top:62px;left:0;right:0;background:white;border-bottom:1px solid var(--line);padding:18px 5%}.links.opened{display:grid}.links a{padding:7px}.hero{grid-template-columns:1fr;gap:34px;padding:42px 0}.hero h1{font-size:clamp(3.8rem,14vw,5rem)}.intro{max-width:36ch}.board{height:190px}.grid,.split{grid-template-columns:1fr}.grid{gap:20px}.card-body{padding:20px}.section-head{align-items:end}.split{gap:24px}.bio{flex-direction:row;gap:14px}.bio img{width:80px;height:100px}.contact{align-items:start;flex-direction:column}#work,.split,.contact{padding:34px 0 42px}.art{height:128px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 /* The hero uses a continuous stage so the sculpture can extend past the text. */
+@media (min-width:681px) and (max-width:1050px) {
+  nav .toggle { display:block }
+  nav .links { display:none; position:absolute; top:100%; left:0; right:0; padding:16px 5%; background:white; border-bottom:1px solid var(--line) }
+  nav .links.opened { display:grid; gap:4px }
+  nav .links a { padding:7px }
+}
+.links.opened { max-height:calc(100dvh - 76px); overflow-y:auto }
 .hero{position:relative;isolation:isolate;min-height:min(720px,82vh);grid-template-columns:1fr 1.12fr;gap:0;padding:34px 0 46px}
 .hero:before{content:"";position:absolute;inset:0 -3% 0 36%;z-index:-1;background:radial-gradient(ellipse at 55% 47%,#ebf2ff90,transparent 56%),radial-gradient(ellipse at 76% 61%,#fff6cb7d,transparent 38%);pointer-events:none}
 .hero h1{font-size:clamp(4.5rem,7.25vw,7.4rem);font-weight:740;letter-spacing:-.087em}

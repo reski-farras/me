@@ -1,0 +1,116 @@
+---
+const entries = [
+  {
+    years: '2024 — sekarang', school: 'Telkom University', program: 'S1 Teknik Telekomunikasi',
+    note: 'Di praktikum jaringan, gue mulai paham kenapa dua perangkat yang sudah terhubung kadang masih gagal saling kirim paket. Dari situ gue tertarik ngulik routing dan jaringan yang bisa diprogram.',
+    topics: ['Jaringan komputer', 'Sistem komunikasi', 'Pengolahan sinyal'],
+  },
+  {
+    years: '2021 — 2024', school: 'SMA Nusantara Bandung', program: 'Matematika dan Ilmu Pengetahuan Alam',
+    note: 'Awalnya gue cuma pengin mengukur jarak pakai sensor ultrasonik. Waktu hasilnya naik turun, gue belajar nyatat pengukuran, bikin grafik, dan mencari sumber selisihnya bareng teman klub sains.',
+    topics: ['Fisika', 'Elektronika dasar', 'Klub sains'],
+  },
+];
+---
+<section id="education" aria-labelledby="education-title">
+  <h2 id="education-title">Education<span>.</span></h2>
+  <div class="notebook">
+    <div class="cover">
+      <div class="nameplate">Reski Farras Adiefa</div>
+      <p>Catatan<br/><em>studi.</em></p>
+      <div class="grooves" aria-hidden="true"></div>
+    </div>
+    <div class="paper">
+      <div class="binding" aria-hidden="true">{Array.from({length:5}, () => <i></i>)}</div>
+      <div class="pages" aria-live="polite" aria-atomic="true">
+        {entries.map(entry => (
+          <article class="sheet">
+            <small>{entry.years}</small>
+            <h3>{entry.school}</h3>
+            <strong>{entry.program}</strong>
+            <p>{entry.note}</p>
+            <ul aria-label="Bidang studi">{entry.topics.map(topic => <li>{topic}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+      <div class="pager" hidden>
+        <span class="folio"></span>
+        <div>
+          <button type="button" aria-label="Halaman pendidikan sebelumnya" data-step="-1">←</button>
+          <button type="button" aria-label="Halaman pendidikan berikutnya" data-step="1">→</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  const book = document.querySelector<HTMLElement>('#education .notebook')!;
+  const pages = Array.from(book.querySelectorAll<HTMLElement>('.sheet'));
+  const pager = book.querySelector<HTMLElement>('.pager')!;
+  const buttons = pager.querySelectorAll<HTMLButtonElement>('button');
+  let current = 0;
+
+  function showPage(index: number) {
+    current = index;
+    pages.forEach((page, i) => { page.hidden = i !== current; });
+    pager.querySelector('.folio')!.textContent = `Halaman ${current + 1} / ${pages.length}`;
+    for (const button of buttons) {
+      const target = current + Number(button.dataset.step);
+      button.setAttribute('aria-disabled', String(target < 0 || target >= pages.length));
+    }
+  }
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      if (button.getAttribute('aria-disabled') === 'true') return;
+      const step = Number(button.dataset.step);
+      showPage(current + step);
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        pages[current].animate([
+          { opacity: 0.4, transform: `perspective(900px) rotateY(${step * 8}deg) translateX(${step * 8}px)` },
+          { opacity: 1, transform: 'none' },
+        ], { duration: 300, easing: 'ease-out' });
+      }
+    });
+  }
+  showPage(0);
+  pager.hidden = false;
+</script>
+<style>
+  #education { padding:clamp(48px,7vw,92px) 0; border-top:1px solid var(--line); }
+  .notebook { display:grid; grid-template-columns:minmax(200px,.7fr) minmax(0,1.6fr); margin:32px 4px 0 0; border-radius:7px 17px 17px 7px; box-shadow:2px 3px 0 #eceae2,3px 4px 0 #bcbfb8,5px 7px 0 #f4f1e8,5px 8px 0 #bcbfb8,0 20px 30px -28px #343f4c; }
+  .cover { position:relative; overflow:hidden; border-radius:7px 0 0 7px; padding:clamp(22px,3vw,42px); background:#244d87; color:#fff; isolation:isolate; }
+  .cover::after { content:''; position:absolute; inset:0 8px 0 auto; border-right:1px solid #ffffff40; }
+  .nameplate { display:inline-block; font:.75rem var(--mono); border-bottom:1px solid #a9c0de; padding-bottom:7px; }
+  .cover p { margin:28px 0 65px; font:bold clamp(2.6rem,4.7vw,4.8rem)/.95 Georgia,serif; letter-spacing:-.055em; }
+  .cover em { color:#ffdf85; }
+  .grooves { position:absolute; z-index:-1; right:-26%; bottom:-110px; width:110%; height:270px; transform:rotate(-24deg); border-radius:50%; background:repeating-radial-gradient(ellipse,#b8d1ef70 0 1px,transparent 2px 10px); }
+  .paper { position:relative; min-width:0; display:flex; flex-direction:column; justify-content:space-between; padding:clamp(24px,3.7vw,52px); padding-left:clamp(34px,4.2vw,60px); border:1px solid #d8d6c9; border-radius:0 17px 17px 0; background:linear-gradient(90deg,#e9e6da 0,transparent 18px),repeating-linear-gradient(transparent 0 27px,#7484a417 27px 28px),#fffdf6; }
+  .binding { position:absolute; top:10%; bottom:10%; left:-14px; width:26px; display:flex; flex-direction:column; justify-content:space-between; }
+  .binding i { height:6px; border-radius:8px; background:linear-gradient(#677787,#e9edf0 45%,#89949f); box-shadow:1px 2px 2px #26334640; }
+  small { color:#625540; font:.8rem var(--mono); }
+  h3 { font-size:clamp(1.65rem,3.3vw,3rem); margin:10px 0 4px; }
+  strong { font-weight:600; color:#284e7e; }
+  article p { margin:16px 0; max-width:65ch; color:#445063; }
+  ul { list-style:none; display:flex; flex-wrap:wrap; gap:4px 15px; padding:0; margin:0; }
+  li { font:.77rem/1.65 var(--mono); border-bottom:2px solid #edce7a; }
+  .sheet { transform-origin:left center; }
+  .sheet + .sheet:not([hidden]) { margin-top:24px; }
+  .pages:has(.sheet[hidden]) .sheet { margin:0; }
+  .pager:not([hidden]) { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:26px; padding-top:12px; border-top:1px solid #d0cfc3; }
+  .folio { font:.75rem var(--mono); color:var(--muted); }
+  .pager button { width:40px; height:38px; background:#fffdf5; border:1px solid #adb6bc; border-radius:6px; font-size:1.15rem; }
+  .pager button:hover:not([aria-disabled=true]) { background:#244d87; color:white; }
+  .pager button[aria-disabled=true] { opacity:.38; cursor:default; }
+  @media (max-width:680px) {
+    .notebook { grid-template-columns:1fr; }
+    .cover { border-radius:8px 14px 0 0; padding:18px 24px; }
+    .cover p { font-size:2.3rem; margin:10px 0 0; }
+    .cover br { display:none; }
+    .cover em { margin-left:.2em; }
+    .grooves { width:50%; height:180px; bottom:-80px; right:-10%; }
+    .paper { padding:26px 20px 20px; border-radius:0 0 12px 7px; background:repeating-linear-gradient(transparent 0 27px,#7484a417 27px 28px),#fffdf6; }
+    .binding { flex-direction:row; top:-10px; left:8%; width:84%; height:20px; }
+    .binding i { height:20px; width:5px; }
+  }
+</style>

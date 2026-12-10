@@ -5,6 +5,8 @@ import Navigation from '../components/Navigation.jsx';
 import Portrait from '../components/Portrait.jsx';
 import NetworkMap from '../components/NetworkMap.jsx';
 import Projects from '../components/Projects.astro';
+import TechnicalSkills from '../components/TechnicalSkills.astro';
+import Education from '../components/Education.astro';
 import '../styles/portfolio.css';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const linkedin = 'https://linkedin.com/in/reski-farras-adiefa-113409315/';
@@ -34,10 +36,10 @@ const linkedin = 'https://linkedin.com/in/reski-farras-adiefa-113409315/';
   <Portrait client:load src={base+'images/profil.jpeg'}/>
 </section>
 <Projects />
-
-<Experience />
-
+<TechnicalSkills />
 <Certificates />
+<Education />
+<Experience />
 
 <section id="contact" class="contact"><div><p class="section-label">Bandung, Indonesia</p><h2>Get in touch<span>.</span></h2></div><div><a class="textlink" href="mailto:adiefareski02@gmail.com">adiefareski02@gmail.com ↗</a><br/><a class="textlink" href={linkedin}>LinkedIn ↗</a></div></section>
 </main><footer class="wrapper">© 2026 Reski Farras Adiefa <a href="#home">Kembali ke atas ↑</a></footer><script>import '../motion';</script></body></html>

@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
-const links = [['about','About'],['work','Projects'],['experience','Experience'],['contact','Contact']];
+const links = [
+  ['about', 'About'], ['work', 'Projects'], ['skills', 'Skills'],
+  ['certificates', 'Certifications'], ['education', 'Education'],
+  ['experience', 'Experience'], ['contact', 'Contact'],
+];
 export default function Navigation({cvUrl}) {
   const [open,setOpen] = useState(false);
   const [active,setActive] = useState('');
