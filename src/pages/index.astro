@@ -16,7 +16,9 @@ const linkedin = 'https://linkedin.com/in/reski-farras-adiefa-113409315/';
 <title>Reski Farras Adiefa — Portfolio</title><meta name="description" content="Portofolio Reski Farras Adiefa. Proyek software-defined networking, infrastruktur cloud, dan machine learning di Telkom University."/>
 <link rel="icon" href={base+'images/person.png'}/></head><body>
 <a class="skip" href="#work">Langsung ke proyek</a>
+<div class="ambient-field" aria-hidden="true"><i></i><i></i></div>
 <Navigation client:load cvUrl={base+'cv-reski.pdf'}/>
+<div class="page-body">
 <main class="wrapper">
 <section id="home" class="hero">
 <div><p class="kicker"><i/>Teknik Telekomunikasi · Telkom University</p>
@@ -35,11 +37,12 @@ const linkedin = 'https://linkedin.com/in/reski-farras-adiefa-113409315/';
   </div>
   <Portrait client:load src={base+'images/profil.jpeg'}/>
 </section>
+<Education />
+<Experience />
 <Projects />
 <TechnicalSkills />
 <Certificates />
-<Education />
-<Experience />
 
 <section id="contact" class="contact"><div><p class="section-label">Bandung, Indonesia</p><h2>Get in touch<span>.</span></h2></div><div><a class="textlink" href="mailto:adiefareski02@gmail.com">adiefareski02@gmail.com ↗</a><br/><a class="textlink" href={linkedin}>LinkedIn ↗</a></div></section>
-</main><footer class="wrapper">© 2026 Reski Farras Adiefa <a href="#home">Kembali ke atas ↑</a></footer><script>import '../motion';</script></body></html>
+</main><footer class="wrapper">© 2026 Reski Farras Adiefa <a href="#home">Kembali ke atas ↑</a></footer>
+</div><script>import '../motion';</script></body></html>

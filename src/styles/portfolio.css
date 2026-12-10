@@ -64,3 +64,42 @@
 .greeter-arm { width: 9px; height: 23px; left: 39px; bottom: 8px; transform-origin: 20% 95%; transform: rotate(-12deg); border-radius: 8px; background: linear-gradient(90deg,#2464c5,#80b8ff,#3077df); }
 .greeter-palm { width: 17px; height: 17px; left: -4px; top: -8px; border-radius: 45% 48% 46% 50%; background: radial-gradient(circle at 35% 20%,#fff1b5,#ffcc46 48%,#dc8b18); box-shadow: 0 1px 2px #a3732d55; }
 .greeter-palm:before { content:''; display:block; position:absolute; top:-3px; left:3px; width:3px; height:8px; background:#ffda72; border-radius:4px; box-shadow:4px -2px #ffda72,8px 0 #ffcf53; }
+
+body { isolation:isolate; background:#edf0f3; }
+.ambient-field {
+  position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none;
+  background:radial-gradient(ellipse at 34% 36%,#fafbfd 0%,transparent 55%),#edf0f3;
+}
+.ambient-field i {
+  position:absolute; width:clamp(380px,57vw,1050px); aspect-ratio:1.5;
+  top:-10%; right:-12%; opacity:.42; filter:blur(38px);
+  transform:rotate(-22deg);
+}
+.ambient-field i::before {
+  content:''; position:absolute; inset:0; border-radius:50%;
+  background:conic-gradient(from 35deg,#78bca5,#a6c8eb 26%,#88aaf2 47%,#f0aaa3 68%,#f0cf88 84%,#78bca5);
+  mask-image:radial-gradient(ellipse,transparent 34%,#000 58%,transparent 73%);
+}
+.ambient-field i + i { top:auto; bottom:-22%; left:-13%; right:auto; opacity:.33; transform:rotate(26deg); }
+.page-body { padding-inline-start:var(--page-gutter); }
+.page-body > .wrapper { width:min(1216px,94%); }
+.page-body main > section[id]:not(#home) {
+  margin-block:18px;
+  padding:clamp(28px,4.1vw,60px);
+  border:1px solid rgb(255 255 255 / .96);
+  border-radius:24px;
+  background:rgb(255 255 255 / .9);
+  box-shadow:0 12px 40px -28px #35486059,0 0 0 1px #46586a0a;
+}
+.page-body .hero { padding-inline:clamp(8px,3vw,44px); }
+.hero::before { inset:0; background:none; }
+.page-body section[tabindex="-1"]:focus:not(:focus-visible) { outline:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .ambient-field i { animation:ambient-float 23s ease-in-out infinite alternate; }
+  .ambient-field i + i { animation-delay:-11s; animation-direction:alternate-reverse; }
+  @keyframes ambient-float { to { translate:-4vw 5vh; rotate:12deg; } }
+}
+@media (max-width:680px) {
+  .page-body main > section[id]:not(#home) { padding:28px clamp(12px,4vw,24px); border-radius:18px; }
+  .ambient-field i { filter:blur(24px); }
+}
