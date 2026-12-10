@@ -3,6 +3,6 @@ import react from '@astrojs/react';
 
 export default defineConfig({
   site: 'https://reski-farras.github.io',
-  base: '/webporto',
+  base: '/me',
   integrations: [react()],
 });
