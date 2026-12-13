@@ -8,8 +8,10 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "astro": "^5.0.0",
     "@astrojs/react": "^4.0.0",
+    "@fontsource-variable/outfit": "^5.3.1",
+    "@iconify-json/devicon": "^1.2.91",
+    "astro": "^5.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   }

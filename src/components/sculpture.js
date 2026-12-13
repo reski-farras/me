@@ -1,130 +1,170 @@
-const TAU = Math.PI * 2;
-const COLORS = [[50,113,244],[230,69,54],[247,176,10],[25,157,99]];
-const STEPS = 112;
-const SIDES = 18;
+const tau = Math.PI * 2;
+const palette = ['#3678fa','#fa5744','#f8ad00','#12aa73','#ff8463','#6e90ff'];
+const clamp = value => Math.min(1,Math.max(0,value));
 
-// All three sculptures share the same mesh, so changing project morphs each vertex.
-function center(t, shape) {
-  if (shape === 1) return [Math.cos(t)*1.45, Math.sin(t)*.95, .58*Math.sin(3*t)];
-  if (shape === 2) return [1.4*Math.sin(t), .92*Math.sin(2*t), .52*Math.cos(t)];
-  const radius = 1.02 + .42*Math.cos(3*t);
-  return [radius*Math.cos(2*t), radius*Math.sin(2*t), .61*Math.sin(3*t)];
-}
-function mesh(shape) {
-  const vertices = [];
-  for (let i=0;i<STEPS;i++) {
-    const t=i*TAU/STEPS;
-    const c=center(t,shape), next=center(t+.001,shape);
-    const d=next.map((v,k)=>v-c[k]);
-    const length=Math.hypot(...d);
-    const [tx,ty,tz]=d.map(v=>v/length);
-    const flat=Math.hypot(tx,ty);
-    const nx=-ty/flat, ny=tx/flat;
-    for(let j=0;j<SIDES;j++){
-      const angle=j*TAU/SIDES, a=.195*Math.cos(angle), b=.195*Math.sin(angle);
-      vertices.push([c[0]+a*nx-b*tz*ny,c[1]+a*ny+b*tz*nx,c[2]+b*flat]);
+// Orthographic depth buffer for a soft union of ellipsoids. Cache the shaded
+// surface at display resolution so only the light motes need per-frame drawing.
+function cloudSurface(width) {
+  const surface = document.createElement('canvas');
+  const w = surface.width = Math.round(width);
+  const h = surface.height = Math.round(w*.67);
+  const context = surface.getContext('2d');
+  const pixels = context.createImageData(w,h);
+  const depth = new Float32Array(w*h).fill(-1);
+  const lobes = [
+    [.48,.253,.00,.244,.226], [.702,.327,.01,.175,.163],
+    [.283,.345,.035,.164,.165], [.159,.45,.035,.144,.14],
+    [.819,.442,.02,.164,.157], [.501,.475,.07,.347,.141],
+    [.321,.48,.085,.178,.14], [.652,.464,.089,.185,.155],
+    [.46,.49,.138,.142,.133],
+  ];
+  for (const [x,y,z,rx,ry] of lobes) {
+    for(let j=Math.floor((y-ry)*w);j<(y+ry)*w;j++) {
+      const v = (j/w-y)/ry;
+      for(let i=Math.floor((x-rx)*w);i<(x+rx)*w;i++) {
+        const u = (i/w-x)/rx;
+        const q = 1-u*u-v*v;
+        if(q<=0) continue;
+        const p=j*w+i, a=depth[p], b=z+Math.sqrt(q)*ry;
+        const blend=Math.max(0,.061-Math.abs(a-b));
+        depth[p]=Math.max(a,b)+blend*blend/.244;
+      }
     }
   }
-  return vertices;
+  for(let j=1;j<h-1;j++) for(let i=1;i<w-1;i++) {
+    const p=j*w+i, z=depth[p];
+    if(z<0) continue;
+    const nx=(depth[p-1]-depth[p+1])*w/2, ny=(depth[p-w]-depth[p+w])*w/2;
+    const len=Math.hypot(nx,ny,1);
+    const diffuse=clamp((.65-.39*nx-.78*ny)/len);
+    const gleam=clamp((.91-.26*nx-.32*ny)/len)**12;
+    const edge=(1-1/len)**2;
+    // Nearby peaks shade the valleys between the puffs.
+    const k=Math.max(1,Math.round(w*.043));
+    const above=depth[p-w*k]??-1, left=depth[p-k]??-1;
+    const occlusion=clamp((Math.max(0,above-z)+Math.max(0,left-z))*4);
+    const light=clamp(.19+diffuse*.92+gleam*.09-occlusion*.46);
+    const warm=clamp(1-i/w*1.9)*edge;
+    const under=clamp(ny/len);
+    pixels.data[p*4]=75+light*184+edge*72+warm*110-under*23;
+    pixels.data[p*4+1]=140+light*115+edge*50-under*32;
+    pixels.data[p*4+2]=226+light*33+edge*29-under*10;
+    pixels.data[p*4+3]=255;
+  }
+  context.putImageData(pixels,0,0);
+  return surface;
 }
-export function createSculpture(canvas) {
+
+function sparkle(ctx,x,y,r,angle) {
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(angle);
+  ctx.beginPath();
+  ctx.moveTo(0,-r);
+  for(let i=0;i<4;i++) {
+    ctx.quadraticCurveTo(0,0,r,0);
+    ctx.rotate(Math.PI/2);
+  }
+  ctx.fill();
+  ctx.restore();
+}
+
+export function createCloud(stage) {
+  const spin=stage.querySelector('.spin');
+  const pause=stage.querySelector('.pause-cloud');
+  const canvas=spin.querySelector('canvas');
   const ctx=canvas.getContext('2d');
-  if (!ctx) return {select(){},pause(){},destroy(){}};
-  const shapes=[0,1,2].map(mesh), current=shapes[0].map(v=>v.slice());
+  if(!ctx) return;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  let target=0, phase=.4, frame=0, last=0, visible=true, paused=false, w=0,h=0;
-  let aimX=0,aimY=0,tiltX=0,tiltY=0,pulse=0,px=-1000,py=-1000;
-  function draw(time){
+  const cloud=cloudSurface(1060);
+  spin.classList.add('ready');
+  pause.hidden=false;
+  let w=0,h=0,frame=0,visible=true,paused=false,last=0,time=0,burst=0;
+  let aimX=0,aimY=0,tiltX=0,tiltY=0;
+  const particles=Array.from({length:154},(_,i)=>({
+    angle: i*2.39996, speed:.035+.022*Math.sin(i*8.17),
+    distance:.75+.23*Math.sin(i*1.618), size:i%5===0 ? 7+i%11 : 1.3+i%4*.6,
+    color:palette[i%palette.length], shine:i%5===0,
+  }));
+  function schedule() {
+    if(!frame && visible && w && h && !document.hidden) frame=requestAnimationFrame(draw);
+  }
+  function draw(now) {
     frame=0;
-    const dt=Math.min(40,time-last||16);last=time;
-    const still=reduce.matches || paused, ease=still?1:1-Math.exp(-dt/150);
-    if(!still) phase+=dt*.00013;
-    tiltX+=(aimX-tiltX)*ease; tiltY+=(aimY-tiltY)*ease;
-    pulse*=Math.exp(-dt/450);
-    const yaw=phase+tiltX*.85, pitch=-.39+tiltY*.65;
-    const cy=Math.cos(yaw),sy=Math.sin(yaw),cx=Math.cos(pitch),sx=Math.sin(pitch);
-    const scale=Math.min(w*.251,h*.273);
+    const dt=Math.min(45,now-last);
+    last=now;
+    const still=paused || reduce.matches;
+    if(!still) time+=dt*.001;
+    const ease=still?1:1-Math.exp(-dt/160);
+    tiltX+=(aimX-tiltX)*ease;
+    tiltY+=(aimY-tiltY)*ease;
+    burst=still?0:burst*Math.exp(-dt/580);
+    const scale=Math.min(w,h*1.39);
+    const x=w/2,y=h*.49;
     ctx.clearRect(0,0,w,h);
-    // Two quiet orbital paths behind the knot keep its changing silhouette legible.
     ctx.save();
-    ctx.translate(w / 2, h / 2);
-    for (const direction of [-1, 1]) {
-      ctx.save();
-      ctx.rotate(direction * .51 + tiltX * .13);
-      const angle = phase * direction * 1.7;
-      const radius = scale * 1.92;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, radius, radius * .64, 0, 0, TAU);
-      ctx.strokeStyle = 'rgba(57, 92, 147, .17)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(Math.cos(angle) * radius, Math.sin(angle) * radius * .64, 4, 0, TAU);
-      ctx.fillStyle = direction === 1 ? '#3976eb' : '#16a474';
-      ctx.fill();
-      ctx.restore();
-    }
+    ctx.translate(x,y+scale*.316);
+    ctx.scale(scale*.38,scale*.043);
+    const shadow=ctx.createRadialGradient(0,0,0,0,0,1);
+    shadow.addColorStop(0,'#315a9a32');
+    shadow.addColorStop(1,'#315a9a00');
+    ctx.fillStyle=shadow;
+    ctx.fillRect(-1,-1,2,2);
     ctx.restore();
-    const points=current.map((v,i)=>{
-      const goal=shapes[target][i];
-      for(let k=0;k<3;k++) v[k]+=(goal[k]-v[k])*ease;
-      const x=v[0]*cy+v[2]*sy, z=v[2]*cy-v[0]*sy;
-      const y=v[1]*cx-z*sx, depth=v[1]*sx+z*cx;
-      const zoom=scale*5/(5-depth);
-      return [w*.5+x*zoom,h*.51+y*zoom,depth];
-    });
-    const faces=[];
-    for(let i=0;i<STEPS;i++) for(let j=0;j<SIDES;j++){
-      const n=(i+1)%STEPS,k=(j+1)%SIDES;
-      const a=points[i*SIDES+j],b=points[n*SIDES+j],c=points[n*SIDES+k],d=points[i*SIDES+k];
-      faces.push({a,b,c,d,z:a[2]+b[2]+c[2]+d[2],i});
+
+    for(const [i,p] of particles.entries()) {
+      const angle=p.angle+time*p.speed;
+      const radius=(.48+p.distance*.48+burst*.21)*scale;
+      const px=x+Math.cos(angle)*radius*.49-tiltX*(i%17);
+      const py=y+Math.sin(angle)*radius*.36-tiltY*(i%17);
+      const twinkle=.76+.32*Math.sin(time*(1.4+i%3)+i);
+      const r=p.size*twinkle*Math.min(1,scale/435)*(1+burst*.7);
+      ctx.fillStyle=p.color;
+      if(p.shine) sparkle(ctx,px,py,r,Math.sin(angle*8)*.32);
+      else {
+        ctx.beginPath();
+        ctx.arc(px,py,r,0,tau);
+        ctx.fill();
+      }
     }
-    faces.sort((a,b)=>a.z-b.z);
-    for(const {a,b,c,d,i} of faces){
-      const dx=b[0]-a[0],dy=b[1]-a[1],dz=(b[2]-a[2])*scale;
-      const ex=d[0]-a[0],ey=d[1]-a[1],ez=(d[2]-a[2])*scale;
-      let nx=dy*ez-dz*ey,ny=dz*ex-dx*ez,nz=dx*ey-dy*ex;
-      const len=Math.hypot(nx,ny,nz)||1, sign=nz<0?-1:1;
-      const light=Math.max(0,sign*(-.35*nx-.56*ny+.74*nz)/len);
-      const rgb=COLORS[Math.floor(i/STEPS*4)];
-      const shine=Math.pow(light,16)*64;
-      ctx.fillStyle=ctx.strokeStyle='rgb('+rgb.map(v=>Math.min(255,Math.round(v*(.63+.36*light)+shine))).join(',')+')';
-      ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.closePath();ctx.fill();ctx.stroke();
-    }
-    for(let i=0;i<64;i++){
-      const angle=i*2.39996+phase*.4, radius=scale*(1.62+(i%7)*.075);
-      let x=w*.5+Math.cos(angle)*radius,y=h*.51+Math.sin(angle)*radius*.76;
-      const dx=x-px,dy=y-py,dist=Math.hypot(dx,dy)||1;
-      const push=Math.max(0,1-dist/95)*(18+30*pulse);
-      x+=dx/dist*push;y+=dy/dist*push;
-      ctx.fillStyle=['#6698ff','#ef7868','#eeba3e','#47aa7a'][i%4];
-      ctx.beginPath();ctx.arc(x,y,i%6===0?2.4:1.15,0,TAU);ctx.fill();
-    }
+    ctx.save();
+    ctx.translate(x+tiltX*scale*.027,y+scale*(.019*Math.sin(time*1.26)+tiltY*.026));
+    ctx.rotate(.04*Math.sin(time*.77)-.06*tiltX);
+    const size=scale*(.816+burst*.045);
+    ctx.drawImage(cloud,-size*.5,-size*.335,size,size*.67);
+    ctx.restore();
     if(!still) schedule();
   }
-  function schedule(){if(!frame&&visible&&!document.hidden&&w&&h)frame=requestAnimationFrame(draw);}
-  function resize(){const box=canvas.getBoundingClientRect();w=box.width;h=box.height;
-    const dpr=Math.min(devicePixelRatio||1,1.75);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);schedule();}
-  function move(e){if(reduce.matches || paused || !visible)return;const box=canvas.getBoundingClientRect();
-    px=e.clientX-box.left;py=e.clientY-box.top;aimX=Math.max(-1,Math.min(1,(px/w-.5)*2));aimY=Math.max(-1,Math.min(1,(py/h-.5)*2));}
-  function reset(){aimX=aimY=0;px=py=-1000;}
-  function press(e){move(e);pulse=1;}
-  const ro=new ResizeObserver(resize);ro.observe(canvas);
-  const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule();});io.observe(canvas);
-  window.addEventListener('pointermove',move,{passive:true});canvas.addEventListener('pointerdown',press);
-  document.addEventListener('pointerleave',reset);document.addEventListener('visibilitychange',schedule);reduce.addEventListener('change',schedule);
-  return {
-    select(i) { target=i; schedule(); },
-    pause(value) { paused=value; if (!paused) schedule(); },
-    destroy() {
-      cancelAnimationFrame(frame);
-      ro.disconnect();
-      io.disconnect();
-      window.removeEventListener('pointermove',move);
-      canvas.removeEventListener('pointerdown',press);
-      document.removeEventListener('pointerleave',reset);
-      document.removeEventListener('visibilitychange',schedule);
-      reduce.removeEventListener('change',schedule);
-    },
-  };
+  function reset(){ aimX=aimY=0; }
+  spin.addEventListener('pointermove',e=>{
+    if(paused || reduce.matches) return;
+    const rect=canvas.getBoundingClientRect();
+    aimX=2*(e.clientX-rect.left)/w-1;
+    aimY=2*(e.clientY-rect.top)/h-1;
+  });
+  spin.addEventListener('pointerleave',reset);
+  spin.addEventListener('click',()=>{
+    if(reduce.matches || paused) {
+      particles.forEach(p=>{p.color=palette[(palette.indexOf(p.color)+1)%palette.length];});
+    } else burst=1;
+    schedule();
+  });
+  pause.addEventListener('click',()=>{
+    paused=!paused;
+    pause.classList.toggle('paused',paused);
+    pause.setAttribute('aria-label',paused?'Putar animasi awan':'Jeda animasi awan');
+    schedule();
+  });
+  new ResizeObserver(()=>{
+    const rect=canvas.getBoundingClientRect();
+    w=rect.width;h=rect.height;
+    const dpr=Math.min(devicePixelRatio||1,2);
+    canvas.width=Math.round(w*dpr);
+    canvas.height=Math.round(h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    schedule();
+  }).observe(canvas);
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule();}).observe(stage);
+  document.addEventListener('visibilitychange',schedule);
+  reduce.addEventListener('change',()=>{reset();schedule();});
 }

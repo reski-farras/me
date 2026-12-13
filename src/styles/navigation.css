@@ -1,3 +1,5 @@
+@import "@fontsource-variable/outfit";
+
 :root {
   --rail-row: clamp(44px, 5.8svh, 49px);
   --rail-width: calc(var(--rail-row) + 12px);
@@ -20,21 +22,23 @@
   justify-content: space-between;
 }
 .brand, .cv-link { display: inline-flex; align-items: center; }
-.brand { font-size: 1.19rem; letter-spacing: -.055em; font-weight: 720; }
-.logomark {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3px;
-  width: 24px;
-  height: 24px;
-  margin-right: 11px;
-  transition: transform .55s var(--ease);
+.brand {
+  min-height: 44px;
+  font: 720 clamp(1.38rem, 2.15vw, 1.85rem)/1 "Outfit Variable", sans-serif;
+  letter-spacing: -.052em;
+  white-space: pre;
+  color: #296edc;
 }
-.brand:hover .logomark { transform: rotate(-90deg); }
-.logomark i { border-radius: 3px; background: #4285f4; }
-.logomark i:nth-child(2) { background: #ea4335; border-top-right-radius: 70%; }
-.logomark i:nth-child(3) { background: #fbbc04; border-bottom-left-radius: 70%; }
-.logomark i:last-child { background: #34a853; }
+.brand span { transition: translate .32s var(--ease) calc(var(--letter) * 18ms); }
+.brand span:nth-child(2) { color: #dc3e32; }
+.brand span:nth-child(3) { color: #e39700; }
+.brand span:last-child { color: #159356; }
+@media (prefers-reduced-motion:no-preference) {
+  .brand span { animation: letter-wave 3.6s ease-in-out calc(var(--letter) * .115s) infinite; }
+  @keyframes letter-wave { 0%, 35%, 100% { transform: none; } 16% { transform: translateY(-4px) rotate(-6deg); } }
+}
+.brand:hover span:nth-child(odd) { translate: 0 -2px; }
+.brand:hover span:nth-child(even) { translate: 0 2px; }
 .cv-link {
   gap: 12px;
   padding: 10px 18px;
@@ -151,25 +155,54 @@
 .rail-list a:focus-visible { outline-offset: -2px; }
 .rail-list[data-dragging=true] a { cursor: grabbing; }
 
-@media (max-width: 860px) {
-  :root { --bar-height: 64px; --rail-row: 44px; }
-  .nav-dock { --rail-inset: 8px; --fold: 0; top: 32px; }
-  .nav-dock::before { display: none; }
-  .menu-toggle { width: 44px; height: 44px; right: 6px; }
-  .brand { margin-left: 54px; font-size: 1rem; }
-  .bar-inner { width: 94%; }
-  .logomark { width: 20px; height: 20px; margin-right: 7px; }
-  .cv-link { font-size: .79rem; padding: 10px 12px; gap: 7px; }
-  .section-rail { top: 4px; max-height: calc(100dvh - 18px); clip-path: inset(0 0 calc(100% - var(--rail-width)) round 50px); }
+@media (max-width: 860px), (max-width: 960px) and (max-height: 520px) {
+  :root {
+    --bar-height: 64px;
+    --rail-row: 46px;
+    --dock-space: calc(82px + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: var(--dock-space);
+  }
+  footer.wrapper { padding-bottom: var(--dock-space); }
+  .bar-inner { width: min(89%, 100% - 32px); }
+  .brand { font-size: clamp(1.24rem, 5.8vw, 1.6rem); }
+  .cv-link { font-size: .8rem; padding: 10px 13px; gap: 7px; min-height: 44px; }
+  .nav-dock {
+    width: min(428px, 100% - 20px);
+    top: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .nav-dock::before, .menu-toggle { display: none; }
+  .nav-dock .section-rail {
+    width: 100%;
+    background: #ffffffeb;
+    backdrop-filter: blur(18px);
+    box-shadow: 0 7px 25px -7px #23365538;
+    overflow: visible;
+    max-height: none;
+  }
+  .rail-list { display: grid; grid-template-columns: repeat(8, 1fr); touch-action: pan-y; }
+  .rail-list a { min-width: 0; }
+  .rail-marker { width: 12.5%; transform: translateX(calc(var(--position) * 100%)); }
+  .rail-marker::before { inset: 50% auto auto 50%; translate: -50% -50%; width: min(100%, 44px); aspect-ratio: 1; }
 }
 @media (min-width: 861px) and (max-width: 1100px) {
   .nav-dock { --rail-inset: 7px; }
 }
 @media (max-width: 370px) {
-  .brand .logomark { display:none; }
-  .cv-link { padding: 10px; }
+  .cv-link { padding: 8px 10px; font-size: .75rem; }
+  .nav-dock { width: calc(100% - 12px); }
+  .rail-list a svg { width: 18px; }
 }
 @media (max-height: 425px) { .rail-list { touch-action: pan-y; } }
+@media (min-width: 560px) and (max-width: 960px) and (max-height: 520px) {
+  :root { --bar-height: 52px; --rail-row: 44px; --dock-space: calc(68px + env(safe-area-inset-bottom, 0px)); }
+  .nav-dock { bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .bar-inner { width: calc(100% - 2 * var(--gutter)); }
+  .brand { font-size: 1.35rem; }
+  .cv-link { min-height: 40px; padding-block: 6px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .menu-toggle svg, .nav-dock[data-intro=true] a { animation: none; }
 }

@@ -19,5 +19,13 @@ export const projects = [
     detail: 'Eksplorasi menggunakan fitur seperti detak jantung dan tipe nyeri dada dalam alur analisis berbasis Python.',
     tools: ['Python', 'Pandas', 'Scikit-learn'], protocol: 'ML',
     diagram: { source: 'Dataset', paths: ['Detak jantung', 'Nyeri dada'], target: 'Model', action: 'Sorot fitur lain' }
+  },
+  {
+    id: 'finops', color: 'gold', field: 'FinOps', title: 'Cloud Cost Prediction',
+    github: 'https://github.com/reski-farras/ml_webproject',
+    description: 'Mengestimasi biaya komputasi cloud dari pemakaian sumber daya lewat aplikasi Django.',
+    detail: 'Aplikasi membandingkan jam CPU yang dipakai dengan yang diminta. Nilai efisiensi ini digabungkan dengan data penyimpanan dan input lain sebelum diproses oleh model prediksi.',
+    tools: ['Python', 'Django', 'pandas'], protocol: 'FinOps',
+    diagram: { source: 'Input', paths: ['Jam CPU', 'Storage (GB)'], target: 'Estimasi', action: 'Sorot input lain' }
   }
 ];

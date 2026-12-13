@@ -25,6 +25,20 @@ const certificates = [
     summary: 'Fondasi arsitektur komunikasi data enterprise, routing statis & dinamis (OSPF), switching VLAN/STP, ACL, NAT, serta administrasi Huawei VRP.',
     skills: ['Huawei VRP', 'VLAN & STP', 'OSPF Routing', 'ACL & NAT', 'Enterprise Datacom'],
   },
+  {
+    title: 'Docker Fundamental', vendor: 'Btech', issuer: 'Btech Academy',
+    file: 'cert-previews/certificate-docker.png', preview: 'docker', color: '#156043', tint: '#e6f5d0',
+    code: 'C01002-00000-46157',
+    summary: 'Modul pengantar Docker untuk mempelajari cara aplikasi dijalankan dalam container.',
+    skills: ['Docker', 'Container'],
+  },
+  {
+    title: 'Preparation Course for Azure AI Fundamentals (AI-900)', vendor: 'elevAIte', issuer: 'elevAIte',
+    date: '23 Mei 2025', file: 'cert-previews/preparation_azure.pdf', preview: 'azure', color: '#215bb9', tint: '#e4ebff',
+    code: '410f7116',
+    summary: 'Kursus persiapan AI-900 tentang konsep kecerdasan buatan dan layanan AI di Microsoft Azure.',
+    skills: ['Microsoft Azure', 'AI Fundamentals'],
+  },
 ];
 const colors = (c: typeof certificates[number]) => `--accent:${c.color};--tint:${c.tint}`;
 ---
@@ -33,7 +47,7 @@ const colors = (c: typeof certificates[number]) => `--accent:${c.color};--tint:$
   <div class="archive-head">
     <h2 id="cert-heading">Certifications<span>.</span></h2>
     <div class="filters" role="group" aria-label="Filter penerbit">
-      {['Semua', 'Cisco', 'Huawei'].map((vendor, i) => (
+      {['Semua', ...new Set(certificates.map(c => c.vendor))].map((vendor, i) => (
         <button type="button" data-filter={vendor} aria-pressed={i === 0}>{vendor}</button>
       ))}
     </div>
@@ -49,7 +63,7 @@ const colors = (c: typeof certificates[number]) => `--accent:${c.color};--tint:$
         <div class="card-body">
           <small>{c.issuer}</small>
           <h3>{c.title}</h3>
-          <p class="date">{c.date}</p>
+          {c.date && <p class="date">{c.date}</p>}
           <details>
             <summary>Materi & kompetensi</summary>
             <p>{c.summary}</p>
@@ -114,7 +128,7 @@ const colors = (c: typeof certificates[number]) => `--accent:${c.color};--tint:$
   [hidden] { display:none !important }
   .archive-head, .record-actions, .viewer-bar { display:flex; justify-content:space-between; align-items:center; gap:14px }
   .archive-head { flex-wrap:wrap; margin-bottom:clamp(24px,3vw,40px) }
-  .filters { display:flex; gap:2px; padding:4px; background:#ffffffba; border-radius:100px }
+  .filters { display:flex; flex-wrap:wrap; gap:2px; padding:4px; background:#ffffffba; border-radius:24px }
   .filters button { min-height:44px; padding:6px 14px; border:0; border-radius:100px; color:var(--muted); background:transparent; font-size:.89rem; transition:background .25s,color .25s }
   .filters button:hover { background:#e7eef6 }
   .filters button[aria-pressed=true] { background:#172331; color:white }
@@ -148,4 +162,8 @@ const colors = (c: typeof certificates[number]) => `--accent:${c.color};--tint:$
   .copy { min-height:44px }
   @media (max-width:900px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:36px } }
   @media (max-width:640px) { .grid { grid-template-columns:1fr } .card-body h3 { min-height:0 } }
+  @media (max-width:520px) {
+    .filters { max-width:100%; border-radius:18px; justify-content:center; }
+    .filters button { font-size:.81rem; padding-inline:7px; }
+  }
 </style>

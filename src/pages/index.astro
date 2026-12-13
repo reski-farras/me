@@ -3,7 +3,7 @@ import Experience from '../components/Experience.astro';
 import Certificates from '../components/Certificates.astro';
 import Navigation from '../components/Navigation.jsx';
 import Portrait from '../components/Portrait.jsx';
-import NetworkMap from '../components/NetworkMap.jsx';
+import Cloud from '../components/Cloud.astro';
 import Projects from '../components/Projects.astro';
 import TechnicalSkills from '../components/TechnicalSkills.astro';
 import Education from '../components/Education.astro';
@@ -12,7 +12,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const linkedin = 'https://linkedin.com/in/reski-farras-adiefa-113409315/';
 ---
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<html lang="id"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <title>Reski Farras Adiefa — Portfolio</title><meta name="description" content="Portofolio Reski Farras Adiefa. Proyek software-defined networking, infrastruktur cloud, dan machine learning di Telkom University."/>
 <link rel="icon" href={base+'images/person.png'}/></head><body>
 <a class="skip" href="#work">Langsung ke proyek</a>
@@ -42,7 +42,7 @@ const linkedin = 'https://linkedin.com/in/reski-farras-adiefa-113409315/';
       <a class="textlink" href={linkedin}>LinkedIn ↗</a>
     </div>
   </div>
-  <NetworkMap client:load/>
+  <Cloud/>
   <a class="next-section" href="#about" aria-label="Lanjut ke About me">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>
   </a>
@@ -78,4 +78,6 @@ const linkedin = 'https://linkedin.com/in/reski-farras-adiefa-113409315/';
   </div>
 </section>
 </main><footer class="wrapper">© 2026 Reski Farras Adiefa <a href="#home">Kembali ke atas ↑</a></footer>
-</div><script>import '../motion';</script></body></html>
+</div><script>
+  import '../motion';
+</script></body></html>

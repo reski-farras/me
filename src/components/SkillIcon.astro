@@ -1,0 +1,22 @@
+---
+import { icons } from '@iconify-json/devicon';
+import { iconName } from '../skills.js';
+const { name } = Astro.props;
+const id = iconName(name);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const glyphs: Record<string, string> = {
+  mininet: 'M16 9v6M6 21v-6h20v6M16 15v6M12 2h8v7h-8zM2 21h8v7H2zM12 21h8v7h-8zM22 21h8v7h-8z',
+  ryucontroller: 'M12 3h8v7h-8zM4 21h8v7H4zM20 21h8v7h-8zM16 10v5L8 21m8-6 8 6M2 13h4m20 0h4M6 8l-2-2m22 2 2-2',
+  ospf: 'M4 15a12 12 0 0 1 20-8l3 4m0-7v7h-7M28 17a12 12 0 0 1-20 8l-3-4m0 7v-7h7',
+  vlan: 'M3 6h26v8H3zM3 18h26v8H3zM8 10h.1m5 0h.1m5 0h.1M8 22h.1m5 0h.1m5 0h.1',
+  dockercompose: 'M2 9l14-7 14 7-14 7zM2 16l14 7 14-7M2 23l14 7 14-7',
+  django: 'M10 8 2 16l8 8M22 8l8 8-8 8M19 4l-6 24',
+  sql: 'M4 8a12 5 0 1 0 24 0 12 5 0 1 0-24 0M4 8v16a12 5 0 0 0 24 0V8M4 16a12 5 0 0 0 24 0',
+};
+---
+{icons.icons[id] ?
+  <img alt="" src={base+'skill-icons/'+id+'.svg'} width="36" height="36" loading="lazy" decoding="async" /> :
+  <svg viewBox="0 0 32 32" width="36" height="36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" aria-hidden="true">
+    <path d={glyphs[id] ?? glyphs.django}/>
+  </svg>
+}

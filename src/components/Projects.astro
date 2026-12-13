@@ -1,11 +1,12 @@
 ---
 import { projects } from '../projects.js';
+import { icons } from '@iconify-json/devicon';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <section id="work" aria-labelledby="work-heading">
   <div class="section-head">
     <h2 id="work-heading">Featured projects<span>.</span></h2>
-    <a class="textlink" href={base + 'PORTOFOLIO.pdf'}>Portofolio PDF ↗</a>
+    <a class="textlink" href={base + 'PORTOFOLIO.pdf'}>Portofolio desain PDF ↗</a>
   </div>
   <div class="folders" role="tablist" aria-label="Pilih proyek" hidden>
     {projects.map((p, i) => (
@@ -16,10 +17,14 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   {projects.map((p, i) => (
     <article id={p.id} role="tabpanel" aria-labelledby={'tab-' + p.id} tabindex="0" class={'spread ' + p.color}>
       <div class="light-table" data-path="0">
+        <div class="diagram-head" aria-hidden="true"><span>{p.field}</span><span>{String(i+1).padStart(2,'0')} / {String(projects.length).padStart(2,'0')}</span></div>
         <svg class="diagram" viewBox="0 0 420 210" aria-hidden="true">
           {p.diagram.paths.map((label, j) => (
             <g class="branch">
-              <path d={`M53 105 C130 105 106 ${j ? 169 : 41} 158 ${j ? 169 : 41} H262 C314 ${j ? 169 : 41} 290 105 367 105`}/>
+              <path id={p.id+'-route-'+j} d={`M53 105 C130 105 106 ${j ? 169 : 41} 158 ${j ? 169 : 41} H262 C314 ${j ? 169 : 41} 290 105 367 105`}/>
+              <circle class="flow" r="5">
+                <animateMotion dur="1.8s" repeatCount="indefinite"><mpath href={'#'+p.id+'-route-'+j}/></animateMotion>
+              </circle>
               <g transform={`translate(210 ${j ? 169 : 41})`}>
                 <rect x="-68" y="-21" width="136" height="42" rx="12"/>
                 <text y="5">{label}</text>
@@ -46,6 +51,10 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         <p class="description">{p.description}</p>
         <ul aria-label="Teknologi">{p.tools.map(tool => <li>{tool}</li>)}</ul>
         <details><summary>Detail proyek</summary><p>{p.detail}</p></details>
+        <a class="github-link" href={p.github ?? 'https://github.com/reski-farras?tab=repositories'} target="_blank" rel="noopener">
+          <svg viewBox="0 0 128 128" width="20" height="20" aria-hidden="true" set:html={icons.icons.github.body}/>
+          {p.github ? 'Kode di GitHub' : 'Semua repo GitHub'} <span aria-hidden="true">↗</span>
+        </a>
       </div>
     </article>
   ))}
@@ -104,6 +113,15 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   });
 </script>
 <style>
+  .gold { --tone:#895400; --wash:#fff0c9; }
+  .diagram-head { display:flex; width:100%; justify-content:space-between; padding-inline:10px; font: .82rem var(--mono); }
+  .diagram .branch .flow { fill:currentColor; stroke:white; display:none; }
+  @media (prefers-reduced-motion:no-preference) {
+    [data-path="0"] .branch:first-child .flow, [data-path="1"] .branch:nth-child(2) .flow { display:block; }
+  }
+  .github-link { display:inline-flex; align-items:center; gap:10px; min-height:46px; border-radius:24px; padding:0 18px; margin-top:12px; color:white; background:#172331; font-size:.92rem; font-weight:600; transition:transform .25s, background .25s; }
+  .github-link svg { filter:brightness(0) invert(1); }
+  .github-link:hover { background:var(--tone); transform:translateY(-2px); }
   [hidden] { display: none !important; }
   .section-head { flex-wrap: wrap; margin-bottom: 34px; }
   .folders { display: flex; gap: 28px; border-bottom: 1px solid var(--line); }
@@ -184,7 +202,8 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   @media (max-width: 700px) {
     .section-head { margin-bottom: 12px; gap: 4px; }
     .spread { grid-template-columns: minmax(0,1fr); gap: 24px; padding-top: 20px; }
-    .folders { gap: 18px; }
+    .folders { gap: 4px; justify-content:space-between; }
+    .folders button { font-size:.85rem; gap:4px; padding:0 1px; }
     .light-table { padding: 18px 2%; }
     .diagram text { font-size: 18px; }
   }

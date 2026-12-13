@@ -40,3 +40,5 @@ export const skillGroups = [
     ],
   },
 ];
+
+export const iconName = name => name.toLowerCase().replace(/[^a-z0-9]/g, '');

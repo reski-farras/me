@@ -4,25 +4,39 @@ const experiences = [
     label: 'Research Assistant', title: 'Research Assistant · Open RAN',
     date: 'Juni 2026 – sekarang',
     organization: 'Adaptive Network Laboratory · Telkom University',
-    description: 'Gue menelusuri satu pertanyaan: apa yang terjadi pada koneksi pengguna saat berpindah sel? Di Adaptive, gue membandingkan cara paper Open RAN menguji handover lewat simulasi, emulasi, dan testbed radio. Dari situ, gue menyusun skenario uji dan memilih metrik seperti durasi interupsi dan keberhasilan handover.',
+    tasks: [
+      'Membandingkan cara penelitian Open RAN menguji handover lewat simulasi, emulasi, dan testbed radio.',
+      'Menyusun skenario uji untuk perpindahan koneksi pengguna antarsel.',
+      'Memilih metrik evaluasi, termasuk durasi interupsi dan tingkat keberhasilan handover.',
+    ],
     color: 'blue',
   },
   {
     label: 'Internship Research', title: 'Internship Research Assistant',
     date: 'Mei 2026 – sekarang', organization: 'Adaptive Network Laboratory · Telkom University',
-    description: 'Menyiapkan lingkungan simulasi jaringan, menguji topologi, dan menganalisis performanya.',
+    tasks: [
+      'Menyiapkan lingkungan simulasi untuk percobaan jaringan.',
+      'Menguji konektivitas antarperangkat pada topologi yang disimulasikan.',
+      'Menganalisis hasil pengujian untuk menilai performa jaringan.',
+    ],
     color: 'green',
   },
   {
     label: 'IEEE SB', title: 'IEEE Student Branch',
     date: 'Feb 2026 – sekarang', organization: 'Creative & Information · Telkom University',
-    description: 'Mengelola konsistensi brand digital dan berkolaborasi membuat materi promosi organisasi.',
+    tasks: [
+      'Menjaga konsistensi identitas visual di kanal digital sesuai standar IEEE.',
+      'Bekerja sama dengan tim lintas divisi untuk membuat materi promosi kegiatan mahasiswa.',
+    ],
     color: 'gold',
   },
   {
     label: 'Google Developer Group on Campus', title: 'ML Study Group',
     date: 'Des 2024 – Jun 2025', organization: 'Google Developer Groups on Campus',
-    description: 'Mempelajari fundamental AI dan membangun implementasi machine learning bersama kelompok studi.',
+    tasks: [
+      'Mempelajari konsep dasar kecerdasan buatan dalam diskusi kelompok.',
+      'Menerapkan konsep machine learning lewat latihan bersama anggota kelompok studi.',
+    ],
     color: 'coral',
   },
 ];
@@ -46,7 +60,8 @@ const experiences = [
         <article id={'story-' + index} class="station-card"
           aria-labelledby={'stop-' + index} hidden={index !== 0}>
           {item.date && <small>{item.date}</small>}
-          <h3>{item.title}</h3><strong>{item.organization}</strong><p>{item.description}</p>
+          <h3>{item.title}</h3><strong>{item.organization}</strong>
+          <ul>{item.tasks.map(task => <li>{task}</li>)}</ul>
         </article>
       ))}
     </div>
@@ -128,7 +143,9 @@ const experiences = [
   .station-card h3 { margin: 10px 0 12px; font-size: clamp(1.8rem, 3.3vw, 3rem); }
   .station-card strong, .station-card small { display: block; color: var(--ink); }
   .station-card strong { font-size: .98rem; }
-  .station-card p { margin-top: 18px; max-width: 68ch; color: #344356; }
+  .station-card ul { padding-left: 1.15em; margin: 18px 0 0; max-width: 68ch; color: #344356; }
+  .station-card li { padding-left: .25em; margin-top: .55em; }
+  .station-card li::marker { color: var(--ink); }
   @media(max-width: 680px) {
     .journey { grid-template-columns: 1fr; gap: 28px; margin-top: 20px; }
     .station { min-height: 46px; }

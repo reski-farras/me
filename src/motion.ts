@@ -78,10 +78,10 @@ reduced.addEventListener('change', requestDraw);
 // Replay a sequence only after its contents have fully left the viewport.
 const sequences = [
   ['#about', '.about-story, .portrait-button'],
-  ['#education', '.education-head, .record'],
+  ['#education', '.study-guide, .campuses'],
   ['#experience', '.experience-heading, .stops, .stories'],
   ['#work', '.section-head, .folders, .spread'],
-  ['#skills', '.catalog-head, .catalog-meta, .shelf'],
+  ['#skills', '.catalog-head, .skill-wheel'],
   ['#certificates', '.archive-head, .project'],
   ['#contact', '.contact-intro, .contact-links'],
 ];
@@ -93,7 +93,7 @@ const entrance = new IntersectionObserver(entries => {
     const direction = fromAbove ? -1 : 1;
     const order = Number(item.dataset.order);
     const side = item.matches('.stories, .portrait-button') ? 20 : 0;
-    const offset = item.matches('.shelf, .record') ? 14 : 26;
+    const offset = item.matches('.skill-wheel') ? 14 : 26;
     const delay = fromAbove ? 0 : Math.min(order * 65, 195);
     const easing = 'cubic-bezier(.2,.78,.2,1)';
     item.animate([
@@ -105,12 +105,7 @@ const entrance = new IntersectionObserver(entries => {
       easing,
       fill: 'backwards',
     });
-    if (item.matches('.record[open]')) {
-      item.querySelector('canvas')?.animate([
-        { clipPath: fromAbove ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' },
-        { clipPath: 'inset(0)' },
-      ], { duration: 900, delay, easing, fill: 'backwards' });
-    } else if (item.matches('.stops')) {
+    if (item.matches('.stops')) {
       const dots = Array.from(item.querySelectorAll('.station-dot'));
       if (fromAbove) dots.reverse();
       dots.forEach((dot, i) => dot.animate(

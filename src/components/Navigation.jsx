@@ -21,6 +21,7 @@ function Icon({ path }) {
 
 export default function Navigation({ cvUrl }) {
   const [active, setActive] = useState(0);
+  const [horizontal, setHorizontal] = useState(false);
   const [open, setOpen] = useState(false);
   const [intro, setIntro] = useState(true);
   const [hover, setHover] = useState(false);
@@ -31,11 +32,16 @@ export default function Navigation({ cvUrl }) {
   const suppressClick = useRef(false);
   const navigationTimer = useRef(null);
   const leaveTimer = useRef(null);
-  const expanded = intro || open || hover || preview !== null;
+  const expanded = horizontal || intro || open || hover || preview !== null;
 
   useEffect(() => {
+    const mobile = matchMedia('(max-width: 860px), (max-width: 960px) and (max-height: 520px)');
+    const sync = () => setHorizontal(mobile.matches);
+    sync();
+    mobile.addEventListener('change', sync);
     const timer = setTimeout(() => setIntro(false), 1750);
     return () => {
+      mobile.removeEventListener('change', sync);
       clearTimeout(timer);
       clearTimeout(leaveTimer.current);
     };
@@ -86,7 +92,7 @@ export default function Navigation({ cvUrl }) {
   }, []);
 
   useEffect(() => {
-    if (!expanded) return;
+    if (horizontal || !expanded) return;
     function outside(event) {
       if (!rail.current.contains(event.target) && !menu.current.contains(event.target)) close();
     }
@@ -104,22 +110,24 @@ export default function Navigation({ cvUrl }) {
       document.removeEventListener('focusin', outside);
       document.removeEventListener('keydown', escape);
     };
-  }, [expanded, open]);
+  }, [expanded, horizontal]);
 
   function start(event) {
     if (!event.isPrimary || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     suppressClick.current = false;
-    gesture.current = { id: event.pointerId, y: event.clientY, index: null };
+    gesture.current = { id: event.pointerId, start: horizontal ? event.clientX : event.clientY, index: null };
     event.target.closest('a')?.setPointerCapture(event.pointerId);
   }
 
   function move(event) {
     const drag = gesture.current;
     if (!drag || drag.id !== event.pointerId) return;
-    if (drag.index === null && Math.abs(event.clientY - drag.y) < 6) return;
+    const coordinate = horizontal ? event.clientX : event.clientY;
+    if (drag.index === null && Math.abs(coordinate - drag.start) < 6) return;
     const list = event.currentTarget.getBoundingClientRect();
-    const rowHeight = list.height / sections.length;
-    const position = Math.max(0, Math.min(sections.length - 1, (event.clientY - list.top) / rowHeight - .5));
+    const size = (horizontal ? list.width : list.height) / sections.length;
+    const offset = coordinate - (horizontal ? list.left : list.top);
+    const position = Math.max(0, Math.min(sections.length - 1, offset / size - .5));
     drag.index = Math.round(position);
     setPreview(position);
   }
@@ -139,15 +147,17 @@ export default function Navigation({ cvUrl }) {
   return <>
     <header className="site-bar">
       <div className="bar-inner">
-        <a className="brand" href="#home" aria-label="Reski Farras, beranda">
-          <span className="logomark" aria-hidden="true"><i/><i/><i/><i/></span>Reski Farras<span className="stop">.</span>
+        <a className="brand" href="#home" aria-label="Reski, beranda">
+          {Array.from('Reski', (letter, i) =>
+            <span key={i} aria-hidden="true" style={{ '--letter': i }}>{letter}</span>
+          )}
         </a>
         <a className="cv-link" href={cvUrl}>Download CV <Icon path="M12 3v12 m-5-5 5 5 5-5 M4 16v4h16v-4" /></a>
       </div>
     </header>
     <div className="nav-dock" data-open={expanded} data-intro={intro}
       onPointerEnter={event => {
-        if (event.pointerType !== 'mouse') return;
+        if (horizontal || event.pointerType !== 'mouse') return;
         clearTimeout(leaveTimer.current);
         setHover(true);
       }}
@@ -165,7 +175,7 @@ export default function Navigation({ cvUrl }) {
       </button>
     <nav ref={rail} id="section-nav" aria-label="Bagian portofolio" className="section-rail"
       inert={!expanded} onFocus={event => {
-        if (event.target.matches(':focus-visible')) setOpen(true);
+        if (!horizontal && event.target.matches(':focus-visible')) setOpen(true);
       }}>
       <div className="rail-list" style={{ '--position': preview ?? active }} data-dragging={preview !== null}
         onPointerDown={start} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}

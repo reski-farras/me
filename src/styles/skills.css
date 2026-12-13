@@ -1,0 +1,74 @@
+#skills [hidden] { display: none !important; }
+#skills [data-tone="0"] { --ink: #185ec9; --wash: #daeaff; --edge: #8cb8ef; }
+#skills [data-tone="1"] { --ink: #087654; --wash: #d9f4e7; --edge: #8bcab6; }
+#skills [data-tone="2"] { --ink: #ad391e; --wash: #ffe7dc; --edge: #f0ab90; }
+#skills [data-tone="3"] { --ink: #905f00; --wash: #fff0c7; --edge: #dfbf69; }
+
+.catalog-head, .skill-controls, .skill-search, .skill-stepper {
+  display: flex;
+  align-items: center;
+}
+.catalog-head { gap: 24px; flex-wrap: wrap; justify-content: space-between; margin-bottom: 16px; }
+.skill-controls { gap: 10px; }
+.skill-search, .skill-controls select {
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid #223f652b;
+  color: #283d58;
+  background: #ffffffbd;
+  border-radius: 14px;
+  font: 500 .91rem "Outfit Variable", sans-serif;
+  min-width: 0;
+}
+.skill-controls select { cursor: pointer; }
+.skill-search { gap: 10px; }
+.skill-search svg { flex: none; }
+.skill-search:focus-within { outline: 2px solid var(--blue); outline-offset: 3px; }
+.skill-search input { background: transparent; color: inherit; font: inherit; border: none; outline: none; min-width: 0; width: clamp(100px,10vw,164px); }
+.skill-search input::placeholder { color: #55657a; }
+
+main > section#skills:not(#home) { min-height: 0; padding-block: clamp(44px,7svh,84px); }
+.skill-wheel { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; }
+.skill-wheel button { padding:0; border:0; background:none; }
+.skill-wheel > button { display:grid; place-items:center; height:44px; border-radius:50%; box-shadow:inset 0 0 0 1px var(--line); background:#ffffffbd; transition:transform .25s, color .25s; }
+.skill-wheel > button:hover { color:var(--blue); transform:scale(1.06); }
+.skill-wheel > button:disabled { opacity:.25; cursor:default; }
+.orbit { height:188px; position:relative; overflow:hidden; touch-action:pan-y; cursor:grab; user-select:none; mask-image:linear-gradient(90deg,transparent,#000 9% 91%,transparent); }
+.orbit:active, .orbit:active button { cursor:grabbing; }
+.skill-disc { position:absolute; top:44%; left:50%; width:112px; display:grid; justify-items:center; gap:11px; font:550 .92rem/1.1 "Outfit Variable",sans-serif; border-radius:16px; }
+.skill-disc > span {
+  display:grid; place-items:center; width:77px; aspect-ratio:1; border-radius:50%; color:var(--ink);
+  background:linear-gradient(145deg,#fff 20%,var(--wash));
+  box-shadow:inset 0 0 0 2px white,0 3px 0 var(--edge),0 10px 18px -10px #263e686b;
+  transition:box-shadow .25s,transform .28s var(--ease);
+}
+.skill-disc img,.skill-disc svg { pointer-events:none; width:49%; height:auto; }
+.skill-disc[aria-pressed=true] { color:var(--ink); font-weight:680; }
+.skill-disc[aria-pressed=true] > span { transform:translateY(-4px) scale(1.08); box-shadow:0 0 0 4px white,0 0 0 6px var(--ink),0 14px 21px -9px var(--edge); }
+@media(hover:hover) { .skill-disc:not([aria-pressed=true]):hover > span { transform:translateY(-6px); } }
+#skill-focus article { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:4px 14px; min-height:48px; animation:skill-in .35s var(--ease); }
+#skill-focus h3 { font-size:1.2rem; }
+.skill-field { color:var(--ink); font-size:.9rem; font-weight:600; }
+#skill-focus p { color:var(--muted); }
+#skill-focus a { display:inline-flex; min-height:44px; align-items:center; color:var(--blue); font-weight:620; font-size:.9rem; }
+#skill-focus a:hover { text-decoration:underline; }
+.skill-empty { padding:34px 0; text-align:center; }
+.skill-empty button { min-height:44px; border:0; background:none; color:var(--blue); text-decoration:underline; }
+@keyframes skill-in { from { opacity:.4; translate:0 7px; } }
+@media(max-width:800px) {
+  .catalog-head { align-items:stretch; flex-direction:column; gap:16px; margin-bottom:6px; }
+  .skill-controls { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .skill-search, .skill-controls select { font-size:.94rem; padding:0 8px; }
+  .skill-search input { width:100%; }
+  #skill-focus article { text-align:center; }
+  #skill-focus:has(article:not([hidden])) { min-height:134px; }
+  #skill-focus p { width:100%; font-size:.94rem; }
+}
+@media(max-width:520px) {
+  .skill-wheel { margin-inline:-14px; }
+  .orbit { height:157px; }
+  .skill-disc { font-size:.8rem; width:92px; }
+  .skill-disc > span { width:60px; }
+  .skill-controls select { font-size:.85rem; }
+  .skill-wheel > button { background:#fff9; }
+}
