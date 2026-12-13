@@ -1,7 +1,7 @@
 const TAU = Math.PI * 2;
 const COLORS = [[50,113,244],[230,69,54],[247,176,10],[25,157,99]];
 const STEPS = 112;
-const SIDES = 12;
+const SIDES = 18;
 
 // All three sculptures share the same mesh, so changing project morphs each vertex.
 function center(t, shape) {
@@ -29,22 +29,42 @@ function mesh(shape) {
 }
 export function createSculpture(canvas) {
   const ctx=canvas.getContext('2d');
-  if (!ctx) return {select(){},destroy(){}};
+  if (!ctx) return {select(){},pause(){},destroy(){}};
   const shapes=[0,1,2].map(mesh), current=shapes[0].map(v=>v.slice());
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  let target=0, phase=.4, frame=0, last=0, visible=true, w=0,h=0;
+  let target=0, phase=.4, frame=0, last=0, visible=true, paused=false, w=0,h=0;
   let aimX=0,aimY=0,tiltX=0,tiltY=0,pulse=0,px=-1000,py=-1000;
   function draw(time){
     frame=0;
     const dt=Math.min(40,time-last||16);last=time;
-    const still=reduce.matches, ease=still?1:1-Math.exp(-dt/125);
+    const still=reduce.matches || paused, ease=still?1:1-Math.exp(-dt/150);
     if(!still) phase+=dt*.00013;
     tiltX+=(aimX-tiltX)*ease; tiltY+=(aimY-tiltY)*ease;
     pulse*=Math.exp(-dt/450);
     const yaw=phase+tiltX*.85, pitch=-.39+tiltY*.65;
     const cy=Math.cos(yaw),sy=Math.sin(yaw),cx=Math.cos(pitch),sx=Math.sin(pitch);
-    const scale=Math.min(w*.245,h*.28);
+    const scale=Math.min(w*.251,h*.273);
     ctx.clearRect(0,0,w,h);
+    // Two quiet orbital paths behind the knot keep its changing silhouette legible.
+    ctx.save();
+    ctx.translate(w / 2, h / 2);
+    for (const direction of [-1, 1]) {
+      ctx.save();
+      ctx.rotate(direction * .51 + tiltX * .13);
+      const angle = phase * direction * 1.7;
+      const radius = scale * 1.92;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, radius, radius * .64, 0, 0, TAU);
+      ctx.strokeStyle = 'rgba(57, 92, 147, .17)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(Math.cos(angle) * radius, Math.sin(angle) * radius * .64, 4, 0, TAU);
+      ctx.fillStyle = direction === 1 ? '#3976eb' : '#16a474';
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
     const points=current.map((v,i)=>{
       const goal=shapes[target][i];
       for(let k=0;k<3;k++) v[k]+=(goal[k]-v[k])*ease;
@@ -67,7 +87,7 @@ export function createSculpture(canvas) {
       const len=Math.hypot(nx,ny,nz)||1, sign=nz<0?-1:1;
       const light=Math.max(0,sign*(-.35*nx-.56*ny+.74*nz)/len);
       const rgb=COLORS[Math.floor(i/STEPS*4)];
-      const shine=Math.pow(light,9)*48;
+      const shine=Math.pow(light,16)*64;
       ctx.fillStyle=ctx.strokeStyle='rgb('+rgb.map(v=>Math.min(255,Math.round(v*(.63+.36*light)+shine))).join(',')+')';
       ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.closePath();ctx.fill();ctx.stroke();
     }
@@ -85,7 +105,7 @@ export function createSculpture(canvas) {
   function schedule(){if(!frame&&visible&&!document.hidden&&w&&h)frame=requestAnimationFrame(draw);}
   function resize(){const box=canvas.getBoundingClientRect();w=box.width;h=box.height;
     const dpr=Math.min(devicePixelRatio||1,1.75);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);schedule();}
-  function move(e){if(reduce.matches)return;const box=canvas.getBoundingClientRect();
+  function move(e){if(reduce.matches || paused || !visible)return;const box=canvas.getBoundingClientRect();
     px=e.clientX-box.left;py=e.clientY-box.top;aimX=Math.max(-1,Math.min(1,(px/w-.5)*2));aimY=Math.max(-1,Math.min(1,(py/h-.5)*2));}
   function reset(){aimX=aimY=0;px=py=-1000;}
   function press(e){move(e);pulse=1;}
@@ -93,5 +113,18 @@ export function createSculpture(canvas) {
   const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule();});io.observe(canvas);
   window.addEventListener('pointermove',move,{passive:true});canvas.addEventListener('pointerdown',press);
   document.addEventListener('pointerleave',reset);document.addEventListener('visibilitychange',schedule);reduce.addEventListener('change',schedule);
-  return {select(i){target=i;schedule();},destroy(){cancelAnimationFrame(frame);ro.disconnect();io.disconnect();window.removeEventListener('pointermove',move);canvas.removeEventListener('pointerdown',press);document.removeEventListener('pointerleave',reset);document.removeEventListener('visibilitychange',schedule);reduce.removeEventListener('change',schedule);}};
+  return {
+    select(i) { target=i; schedule(); },
+    pause(value) { paused=value; if (!paused) schedule(); },
+    destroy() {
+      cancelAnimationFrame(frame);
+      ro.disconnect();
+      io.disconnect();
+      window.removeEventListener('pointermove',move);
+      canvas.removeEventListener('pointerdown',press);
+      document.removeEventListener('pointerleave',reset);
+      document.removeEventListener('visibilitychange',schedule);
+      reduce.removeEventListener('change',schedule);
+    },
+  };
 }

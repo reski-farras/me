@@ -22,12 +22,30 @@ function Icon({ path }) {
 export default function Navigation({ cvUrl }) {
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
+  const [intro, setIntro] = useState(true);
+  const [hover, setHover] = useState(false);
   const [preview, setPreview] = useState(null);
   const menu = useRef(null);
   const rail = useRef(null);
   const gesture = useRef(null);
   const suppressClick = useRef(false);
   const navigationTimer = useRef(null);
+  const leaveTimer = useRef(null);
+  const expanded = intro || open || hover || preview !== null;
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIntro(false), 1750);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(leaveTimer.current);
+    };
+  }, []);
+
+  function close() {
+    setOpen(false);
+    setIntro(false);
+    setHover(false);
+  }
 
   useEffect(() => {
     const targets = sections.map(([id]) => document.getElementById(id));
@@ -68,17 +86,16 @@ export default function Navigation({ cvUrl }) {
   }, []);
 
   useEffect(() => {
-    if (!open) return;
+    if (!expanded) return;
     function outside(event) {
-      if (!rail.current.contains(event.target) && !menu.current.contains(event.target)) setOpen(false);
+      if (!rail.current.contains(event.target) && !menu.current.contains(event.target)) close();
     }
     function escape(event) {
       if (event.key === 'Escape') {
-        setOpen(false);
+        close();
         menu.current.focus();
       }
     }
-    rail.current.querySelector('[aria-current]')?.focus({ preventScroll: true });
     document.addEventListener('pointerdown', outside);
     document.addEventListener('focusin', outside);
     document.addEventListener('keydown', escape);
@@ -87,7 +104,7 @@ export default function Navigation({ cvUrl }) {
       document.removeEventListener('focusin', outside);
       document.removeEventListener('keydown', escape);
     };
-  }, [open]);
+  }, [expanded, open]);
 
   function start(event) {
     if (!event.isPrimary || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -100,9 +117,9 @@ export default function Navigation({ cvUrl }) {
     const drag = gesture.current;
     if (!drag || drag.id !== event.pointerId) return;
     if (drag.index === null && Math.abs(event.clientY - drag.y) < 6) return;
-    const links = event.currentTarget.querySelectorAll('a');
-    const row = links[0].getBoundingClientRect();
-    const position = Math.max(0, Math.min(links.length - 1, (event.clientY - row.top) / row.height - .5));
+    const list = event.currentTarget.getBoundingClientRect();
+    const rowHeight = list.height / sections.length;
+    const position = Math.max(0, Math.min(sections.length - 1, (event.clientY - list.top) / rowHeight - .5));
     drag.index = Math.round(position);
     setPreview(position);
   }
@@ -122,17 +139,34 @@ export default function Navigation({ cvUrl }) {
   return <>
     <header className="site-bar">
       <div className="bar-inner">
-        <button type="button" className="menu-toggle" ref={menu} aria-label={open ? 'Tutup navigasi' : 'Buka navigasi'}
-          aria-expanded={open} aria-controls="section-nav" onClick={() => setOpen(!open)}>
-          <Icon path={open ? 'm6 6 12 12 M18 6 6 18' : 'M3 5h18v14H3z M9 5v14'} />
-        </button>
         <a className="brand" href="#home" aria-label="Reski Farras, beranda">
           <span className="logomark" aria-hidden="true"><i/><i/><i/><i/></span>Reski Farras<span className="stop">.</span>
         </a>
         <a className="cv-link" href={cvUrl}>Download CV <Icon path="M12 3v12 m-5-5 5 5 5-5 M4 16v4h16v-4" /></a>
       </div>
     </header>
-    <nav ref={rail} id="section-nav" aria-label="Bagian portofolio" className="section-rail" data-open={open}>
+    <div className="nav-dock" data-open={expanded} data-intro={intro}
+      onPointerEnter={event => {
+        if (event.pointerType !== 'mouse') return;
+        clearTimeout(leaveTimer.current);
+        setHover(true);
+      }}
+      onPointerLeave={() => {
+        leaveTimer.current = setTimeout(() => setHover(false), 200);
+      }}>
+      <button className="menu-toggle" type="button" ref={menu} aria-controls="section-nav"
+        aria-label={'Buka navigasi, bagian aktif ' + sections[active][1]} aria-expanded={expanded}
+        tabIndex={expanded ? -1 : 0}
+        onClick={() => {
+          setOpen(true);
+          requestAnimationFrame(() => rail.current?.querySelector('[aria-current]')?.focus({ preventScroll: true }));
+        }}>
+        <Icon key={active} path={sections[active][2]} />
+      </button>
+    <nav ref={rail} id="section-nav" aria-label="Bagian portofolio" className="section-rail"
+      inert={!expanded} onFocus={event => {
+        if (event.target.matches(':focus-visible')) setOpen(true);
+      }}>
       <div className="rail-list" style={{ '--position': preview ?? active }} data-dragging={preview !== null}
         onPointerDown={start} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}
         onClickCapture={event => {
@@ -140,10 +174,10 @@ export default function Navigation({ cvUrl }) {
         }}>
         <span className="rail-marker" aria-hidden="true" />
         {sections.map(([id, label, path], index) =>
-          <a key={id} href={'#' + id} draggable={false} aria-current={active === index ? 'location' : undefined}
+          <a key={id} href={'#' + id} style={{ '--step': index }} draggable={false} aria-current={active === index ? 'location' : undefined}
             data-selected={selected === index} aria-label={label} onClick={event => {
               if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-              setOpen(false);
+              close();
               // Keep the marker on its destination while the native anchor scroll crosses other sections.
               clearTimeout(navigationTimer.current);
               navigationTimer.current = setTimeout(() => { navigationTimer.current = null; }, 150);
@@ -157,5 +191,6 @@ export default function Navigation({ cvUrl }) {
         )}
       </div>
     </nav>
+    </div>
   </>;
 }

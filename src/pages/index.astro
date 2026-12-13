@@ -20,12 +20,32 @@ const linkedin = 'https://linkedin.com/in/reski-farras-adiefa-113409315/';
 <Navigation client:load cvUrl={base+'cv-reski.pdf'}/>
 <div class="page-body">
 <main class="wrapper">
+<svg class="route" aria-hidden="true" fill="none">
+  <defs>
+    <linearGradient id="spectrum" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#3976eb"/><stop offset=".3" stop-color="#1d9c6b"/>
+      <stop offset=".55" stop-color="#eba400"/><stop offset=".72" stop-color="#ef5945"/>
+      <stop offset="1" stop-color="#3976eb"/>
+    </linearGradient>
+  </defs>
+  <path class="route-track"/><path class="route-progress" stroke="url(#spectrum)"/>
+  <g class="route-stops"></g>
+  <circle class="route-packet" r="5"/>
+</svg>
 <section id="home" class="hero">
-<div><p class="kicker"><i/>Teknik Telekomunikasi · Telkom University</p>
-<h1>Reski Farras<br/><em>Adiefa</em><span class="stop">.</span></h1>
-<p class="intro">Saya membangun jaringan yang bisa diprogram, dari topologi SDN hingga infrastruktur cloud.</p>
-<div class="actions"><a class="primary" href="#work">Lihat proyek <span>↘</span></a><a class="textlink" href={linkedin}>LinkedIn ↗</a></div></div>
-<NetworkMap client:load/>
+  <div class="hero-copy">
+    <p class="kicker"><i/>Teknik Telekomunikasi · Telkom University</p>
+    <h1><span>Reski Farras</span> <em>Adiefa<span class="stop">.</span></em></h1>
+    <p class="intro">Gue membangun jaringan yang bisa diprogram, dari topologi SDN hingga infrastruktur cloud.</p>
+    <div class="actions">
+      <a class="primary" href="#work">Lihat proyek <span aria-hidden="true">↘</span></a>
+      <a class="textlink" href={linkedin}>LinkedIn ↗</a>
+    </div>
+  </div>
+  <NetworkMap client:load/>
+  <a class="next-section" href="#about" aria-label="Lanjut ke About me">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>
+  </a>
 </section>
 <section id="about" class="about-section" aria-labelledby="about-title">
   <div class="about-story">
@@ -35,7 +55,7 @@ const linkedin = 'https://linkedin.com/in/reski-farras-adiefa-113409315/';
     <p>Kalau lagi di depan laptop, gue senang bikin topologi kecil, memutus satu jalur, lalu melihat ke mana trafik berpindah. Belakangan, ini beberapa alat yang sering gue pakai:</p>
     <ul class="about-tools">{['Python', 'Mininet', 'Docker', 'Ryu Controller', 'Linux', 'Django'].map(tool => <li>{tool}</li>)}</ul>
   </div>
-  <Portrait client:load src={base+'images/profil.jpeg'}/>
+  <Portrait client:visible src={base+'images/profil.jpeg'}/>
 </section>
 <Education />
 <Experience />
@@ -43,6 +63,19 @@ const linkedin = 'https://linkedin.com/in/reski-farras-adiefa-113409315/';
 <TechnicalSkills />
 <Certificates />
 
-<section id="contact" class="contact"><div><p class="section-label">Bandung, Indonesia</p><h2>Get in touch<span>.</span></h2></div><div><a class="textlink" href="mailto:adiefareski02@gmail.com">adiefareski02@gmail.com ↗</a><br/><a class="textlink" href={linkedin}>LinkedIn ↗</a></div></section>
+<section id="contact" class="contact">
+  <div class="contact-intro">
+    <p class="section-label">Bandung, Indonesia</p>
+    <h2>Get in <em>touch</em><span>.</span></h2>
+  </div>
+  <div class="contact-links">
+    <a class="email" href="mailto:adiefareski02@gmail.com">adiefareski02@gmail.com ↗</a>
+    <button type="button" class="copy-email" aria-label="Salin alamat email">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg>
+    </button>
+    <a class="textlink" href={linkedin}>LinkedIn ↗</a>
+    <span role="status"></span>
+  </div>
+</section>
 </main><footer class="wrapper">© 2026 Reski Farras Adiefa <a href="#home">Kembali ke atas ↑</a></footer>
 </div><script>import '../motion';</script></body></html>
