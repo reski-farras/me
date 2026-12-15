@@ -5,12 +5,14 @@ const entries = [
   {
     label: 'Kuliah', years: '2024 — sekarang', school: 'Telkom University',
     program: 'S1 Teknik Telekomunikasi',
+    metric: 'IPK', score: '3.64', max: 4,
     note: 'Di lab jaringan, gue belajar melacak kenapa paket data gagal sampai. Dari situ gue mulai ngulik routing dan cara memprogram jaringan.',
     topics: ['Jaringan komputer', 'Sistem komunikasi', 'Pengolahan sinyal'],
   },
   {
     label: 'SMA', years: '2021 — 2024', school: 'MAS YAPENA',
     program: 'Ilmu Pengetahuan Alam', note: 'Aceh, Indonesia',
+    metric: 'Nilai akhir', score: '92.4', max: 100,
     topics: [],
   },
 ];
@@ -35,6 +37,16 @@ const entries = [
           <h3>{entry.school}</h3>
           <p class="program">{entry.program}</p>
           <p class="note">{entry.note}</p>
+          <div class="grade">
+            <div class="grade-caption">
+              <svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="9" r="7"/><path d="m8 15-2 7 6-3 6 3-2-7M9 9l2 2 4-4"/>
+              </svg>
+              {entry.metric}
+            </div>
+            <p><strong>{entry.score}</strong> / {entry.max === 4 ? '4.00' : entry.max}</p>
+            <div class="meter" aria-hidden="true" style={'--score:'+Number(entry.score)/entry.max}></div>
+          </div>
           {i === 0 && <ul aria-label="Bidang studi">{entry.topics.map(topic => <li>{topic}</li>)}</ul>}
         </article>
       ))}
@@ -59,7 +71,6 @@ const entries = [
           <path d="M24 18q-5-3-10-2v12q5-1 10 2 5-3 10-2V16q-5-1-10 2v12"/>
         </svg>
       </div>
-      <p class="grade">Nilai akhir <strong>92.4</strong></p>
     </div>
   </div>
 </section>
@@ -119,8 +130,14 @@ const entries = [
   .study-tabs:not([hidden]) + .studies { display: grid; }
   article { grid-area: 1 / 1; }
   article[hidden] { display: block; visibility: hidden; }
-  .grade { color: var(--muted); }
-  .grade strong { display: block; font: 650 3.4rem/1 "Outfit Variable", sans-serif; color: #19283a; letter-spacing: -.06em; }
+  .grade { margin-top: 22px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; max-width: 26rem; font-variant-numeric: tabular-nums; }
+  .grade-caption { display: flex; align-items: center; gap: 9px; font-weight: 620; }
+  .grade-caption svg { color: var(--blue); }
+  .grade p { font-size: .92rem; color: var(--muted); }
+  .grade strong { font: 650 clamp(1.85rem,2.6vw,2.4rem)/1 "Outfit Variable", sans-serif; color: #19283a; letter-spacing: -.05em; }
+  .meter { grid-column: 1/-1; height: 6px; border-radius: 6px; overflow: hidden; background: #243b5a17; }
+  .meter::after { content: ""; display:block; height:100%; transform-origin:left; transform:scaleX(var(--score)); background:linear-gradient(90deg,#3976eb 0 35%,#ed5547 35% 55%,#f3b310 55% 74%,#18a66e 74%); border-radius: inherit; animation:fill-meter .8s var(--ease) backwards; }
+  @keyframes fill-meter { from { transform: scaleX(0); } }
   .telkom { perspective: 900px; position: relative; }
   .telkom svg { position: absolute; }
   .emblem { width: min(72%, 340px); aspect-ratio: 1; margin: auto; transform-style: preserve-3d; transform: rotateX(-8deg) rotateY(-23deg); transition: transform 1s var(--ease); }

@@ -46,9 +46,9 @@ function cloudSurface(width) {
     const light=clamp(.19+diffuse*.92+gleam*.09-occlusion*.46);
     const warm=clamp(1-i/w*1.9)*edge;
     const under=clamp(ny/len);
-    pixels.data[p*4]=75+light*184+edge*72+warm*110-under*23;
-    pixels.data[p*4+1]=140+light*115+edge*50-under*32;
-    pixels.data[p*4+2]=226+light*33+edge*29-under*10;
+    pixels.data[p*4]=165+light*94+edge*29+warm*36-under*14;
+    pixels.data[p*4+1]=195+light*65+edge*23-under*17;
+    pixels.data[p*4+2]=236+light*23+edge*10-under*6;
     pixels.data[p*4+3]=255;
   }
   context.putImageData(pixels,0,0);
@@ -69,18 +69,19 @@ function sparkle(ctx,x,y,r,angle) {
   ctx.restore();
 }
 
-export function createCloud(stage) {
+export function createCloud(stage, onFlight, approach) {
   const spin=stage.querySelector('.spin');
   const pause=stage.querySelector('.pause-cloud');
   const canvas=spin.querySelector('canvas');
   const ctx=canvas.getContext('2d');
   if(!ctx) return;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  const cloud=cloudSurface(1060);
+  const cloud=cloudSurface(680);
   spin.classList.add('ready');
   pause.hidden=false;
   let w=0,h=0,frame=0,visible=true,paused=false,last=0,time=0,burst=0;
   let aimX=0,aimY=0,tiltX=0,tiltY=0;
+  let spinPhase=1, nextSpin=6;
   const particles=Array.from({length:154},(_,i)=>({
     angle: i*2.39996, speed:.035+.022*Math.sin(i*8.17),
     distance:.75+.23*Math.sin(i*1.618), size:i%5===0 ? 7+i%11 : 1.3+i%4*.6,
@@ -102,19 +103,50 @@ export function createCloud(stage) {
     const scale=Math.min(w,h*1.39);
     const x=w/2,y=h*.49;
     ctx.clearRect(0,0,w,h);
+    const angle=time*.86;
+    const dx=.095*Math.sin(angle)+tiltX*.046;
+    const dy=-.05-.064*Math.cos(angle)+tiltY*.045;
+    if (!still) {
+      if (time >= nextSpin && approach() < .05) startRoll();
+      // Finish a roll sooner when the plane leaves the sky for the scroll track.
+      spinPhase=clamp(spinPhase + dt*(1+approach()*6)/1350);
+    }
+    const roll=spinPhase===1 ? 0 : tau*spinPhase*spinPhase*(3-2*spinPhase);
+    onFlight(dx,dy, Math.sin(angle), Math.cos(angle), roll);
+
+    // The trail loops below the airplane and ends behind its tail.
     ctx.save();
-    ctx.translate(x,y+scale*.316);
-    ctx.scale(scale*.38,scale*.043);
-    const shadow=ctx.createRadialGradient(0,0,0,0,0,1);
-    shadow.addColorStop(0,'#315a9a32');
-    shadow.addColorStop(1,'#315a9a00');
-    ctx.fillStyle=shadow;
-    ctx.fillRect(-1,-1,2,2);
+    ctx.translate(x,y);
+    ctx.scale(scale,scale);
+    ctx.lineWidth=1.6/scale;
+    ctx.strokeStyle='#4974ba85';
+    ctx.setLineDash([.009,.011]);
+    ctx.lineDashOffset=-time*.016;
+    ctx.lineCap='round';
+    ctx.beginPath();
+    ctx.moveTo(-.48,.20);
+    ctx.bezierCurveTo(-.37,.19,-.14,.375,-.12,.215);
+    ctx.bezierCurveTo(-.105,.11,-.26,.16,-.17,.255);
+    ctx.bezierCurveTo(-.08,.35,.18,.32,.21,.20);
+    ctx.bezierCurveTo(.26,.066,-.23,.19,dx-.08,dy+.035);
+    ctx.stroke();
     ctx.restore();
+
+    function puff(u,v,size,t) {
+      const width=size*scale;
+      ctx.save();
+      ctx.translate(x+scale*(u+.017*Math.sin(time*.6+t)-tiltX*.025),y+scale*(v+.014*Math.cos(time*.83+t)-tiltY*.018));
+      ctx.drawImage(cloud,-width*.5,-width*.335,width,width*.67);
+      ctx.restore();
+    }
+    puff(-.28,-.19,.29,1);
+    puff(.27,-.195,.22,3);
+    puff(.265,.165,.39,4);
+    puff(-.315,.107,.265,5);
 
     for(const [i,p] of particles.entries()) {
       const angle=p.angle+time*p.speed;
-      const radius=(.48+p.distance*.48+burst*.21)*scale;
+      const radius=(.42+p.distance*.56+burst*.21)*scale;
       const px=x+Math.cos(angle)*radius*.49-tiltX*(i%17);
       const py=y+Math.sin(angle)*radius*.36-tiltY*(i%17);
       const twinkle=.76+.32*Math.sin(time*(1.4+i%3)+i);
@@ -127,15 +159,13 @@ export function createCloud(stage) {
         ctx.fill();
       }
     }
-    ctx.save();
-    ctx.translate(x+tiltX*scale*.027,y+scale*(.019*Math.sin(time*1.26)+tiltY*.026));
-    ctx.rotate(.04*Math.sin(time*.77)-.06*tiltX);
-    const size=scale*(.816+burst*.045);
-    ctx.drawImage(cloud,-size*.5,-size*.335,size,size*.67);
-    ctx.restore();
     if(!still) schedule();
   }
   function reset(){ aimX=aimY=0; }
+  function startRoll() {
+    if (spinPhase === 1) spinPhase=0;
+    nextSpin=time+10;
+  }
   spin.addEventListener('pointermove',e=>{
     if(paused || reduce.matches) return;
     const rect=canvas.getBoundingClientRect();
@@ -146,13 +176,13 @@ export function createCloud(stage) {
   spin.addEventListener('click',()=>{
     if(reduce.matches || paused) {
       particles.forEach(p=>{p.color=palette[(palette.indexOf(p.color)+1)%palette.length];});
-    } else burst=1;
+    } else { burst=1; startRoll(); }
     schedule();
   });
   pause.addEventListener('click',()=>{
     paused=!paused;
     pause.classList.toggle('paused',paused);
-    pause.setAttribute('aria-label',paused?'Putar animasi awan':'Jeda animasi awan');
+    pause.setAttribute('aria-label',paused?'Putar animasi pesawat':'Jeda animasi pesawat');
     schedule();
   });
   new ResizeObserver(()=>{

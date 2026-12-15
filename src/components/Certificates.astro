@@ -32,13 +32,6 @@ const certificates = [
     summary: 'Modul pengantar Docker untuk mempelajari cara aplikasi dijalankan dalam container.',
     skills: ['Docker', 'Container'],
   },
-  {
-    title: 'Preparation Course for Azure AI Fundamentals (AI-900)', vendor: 'elevAIte', issuer: 'elevAIte',
-    date: '23 Mei 2025', file: 'cert-previews/preparation_azure.pdf', preview: 'azure', color: '#215bb9', tint: '#e4ebff',
-    code: '410f7116',
-    summary: 'Kursus persiapan AI-900 tentang konsep kecerdasan buatan dan layanan AI di Microsoft Azure.',
-    skills: ['Microsoft Azure', 'AI Fundamentals'],
-  },
 ];
 const colors = (c: typeof certificates[number]) => `--accent:${c.color};--tint:${c.tint}`;
 ---
@@ -47,9 +40,10 @@ const colors = (c: typeof certificates[number]) => `--accent:${c.color};--tint:$
   <div class="archive-head">
     <h2 id="cert-heading">Certifications<span>.</span></h2>
     <div class="filters" role="group" aria-label="Filter penerbit">
-      {['Semua', ...new Set(certificates.map(c => c.vendor))].map((vendor, i) => (
-        <button type="button" data-filter={vendor} aria-pressed={i === 0}>{vendor}</button>
+      {['Huawei', 'Cisco', 'Btech'].map(vendor => (
+        <button type="button" data-filter={vendor} aria-pressed="false">{vendor}</button>
       ))}
+      <button type="button" class="clear-vendor" aria-label="Tampilkan semua sertifikat" hidden>×</button>
     </div>
   </div>
 
@@ -90,12 +84,21 @@ const colors = (c: typeof certificates[number]) => `--accent:${c.color};--tint:$
   const cards = Array.from(archive.querySelectorAll<HTMLElement>('[data-vendor]'));
   const filters = Array.from(archive.querySelectorAll<HTMLButtonElement>('[data-filter]'));
   const dialog = archive.querySelector<HTMLDialogElement>('dialog')!;
-  filters.forEach(filter => filter.addEventListener('click', () => {
-    filters.forEach(item => item.setAttribute('aria-pressed', String(item === filter)));
+  const clear = archive.querySelector<HTMLButtonElement>('.clear-vendor')!;
+  function filterBy(vendor?: string) {
+    clear.hidden = !vendor;
+    filters.forEach(item => item.setAttribute('aria-pressed', String(item.dataset.filter === vendor)));
     cards.forEach(card => {
-      card.hidden = filter.dataset.filter !== 'Semua' && card.dataset.vendor !== filter.dataset.filter;
+      card.hidden = !!vendor && card.dataset.vendor !== vendor;
     });
-  }));
+  }
+  filters.forEach(filter => filter.addEventListener('click', () =>
+    filterBy(filter.getAttribute('aria-pressed') === 'true' ? undefined : filter.dataset.filter)
+  ));
+  clear.addEventListener('click', () => {
+    filters.find(button => button.getAttribute('aria-pressed') === 'true')?.focus();
+    filterBy();
+  });
   cards.forEach(card => {
     const table = card.querySelector<HTMLButtonElement>('.preview')!;
     table.addEventListener('click', () => {
@@ -132,6 +135,7 @@ const colors = (c: typeof certificates[number]) => `--accent:${c.color};--tint:$
   .filters button { min-height:44px; padding:6px 14px; border:0; border-radius:100px; color:var(--muted); background:transparent; font-size:.89rem; transition:background .25s,color .25s }
   .filters button:hover { background:#e7eef6 }
   .filters button[aria-pressed=true] { background:#172331; color:white }
+  .filters .clear-vendor { font-size:1.2rem; width:44px; }
   .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(14px,2vw,28px); align-items:start }
   .project { display:flex; flex-direction:column }
   .card-body { display:flex; flex-direction:column; padding:20px 0 0 }

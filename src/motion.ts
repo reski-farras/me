@@ -1,11 +1,15 @@
+import { createCloud } from './components/sculpture.js';
+
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const main = document.querySelector('main')!;
 const route = main.querySelector<SVGSVGElement>('.route')!;
 const track = route.querySelector<SVGPathElement>('.route-track')!;
 const progress = route.querySelector<SVGPathElement>('.route-progress')!;
-const packet = route.querySelector<SVGCircleElement>('.route-packet')!;
+const plane = main.querySelector<SVGSVGElement>('.paper-plane')!;
+const stage = main.querySelector<HTMLElement>('.cloud-stage')!;
 const stops = route.querySelector<SVGGElement>('.route-stops')!;
 const next = main.querySelector<HTMLElement>('.next-section')!;
+const arrow = next.querySelector('svg')!;
 const field = document.querySelector<HTMLElement>('.ambient-field')!;
 const headings = Array.from(main.querySelectorAll('h2'));
 const colors = ['#3976eb', '#158060', '#d49710', '#3976eb', '#16855d', '#da5743', '#3976eb'];
@@ -21,12 +25,79 @@ let bendLength = 0;
 let startY = 0;
 let stopY: number[] = [];
 let frame = 0;
+let routeLeft = 0;
+let launchX = 0;
+let sky = { x: 0, y: 0, size: 0 };
+let orbit = { x: 0, y: -.11, sin: 0, cos: 1, roll: 0 };
+let approach = 0;
+let landing = 0;
+let pointer = 0;
+
+// Each sheet shares the nose (315, 110, 0) and two adjacent tail vertices.
+// Project the folds independently so the keel stays visible during a barrel roll.
+const tail = [[5,10,-38], [78,114,0], [92,188,-61], [118,135,9], [38,210,52]];
+const folds = Array.from(plane.querySelectorAll<SVGGElement>('[data-fold]'), (face, i) => {
+  const [ax, ay, az] = tail[i];
+  const [bx, by, bz] = tail[i+1];
+  const det = (ax-315)*(by-110) - (bx-315)*(ay-110);
+  const zx = (az*(by-110) - bz*(ay-110))/det;
+  const zy = (bz*(ax-315) - az*(bx-315))/det;
+  return { face, zx, zy };
+});
+let lastBank = 0;
+let inverted = false;
+
+function bankWings(bank: number) {
+  if (bank === lastBank) return;
+  lastBank = bank;
+  const sin = Math.sin(bank), cos = Math.cos(bank);
+  const reverse = 200*sin + 90*cos < 0;
+  if (reverse !== inverted) {
+    inverted = reverse;
+    folds.reverse();
+    for (const {face} of folds) face.parentElement!.append(face);
+  }
+  for (const {face, zx, zy} of folds) {
+    const shear = -sin*zx;
+    const scale = cos-sin*zy;
+    face.setAttribute('transform', `matrix(1 ${shear} 0 ${scale} 0 ${110-315*shear-110*scale})`);
+  }
+}
+
+function fly(x: number, y: number, width: number, angle: number, bank = 0) {
+  bankWings(bank);
+  plane.style.transform = `translate3d(${x}px,${y}px,0) scale(${width/320}) rotateZ(${angle}rad)`;
+  plane.style.visibility = 'visible';
+}
+
+function approachRoute() {
+  const t = approach * approach * (3 - 2 * approach);
+  const x = sky.x + sky.size * orbit.x;
+  const y = sky.y + sky.size * orbit.y;
+  const angle = -.38 + orbit.sin*.22;
+  // Curve down from the clouds, arriving at the arrow with a vertical tangent.
+  const width = sky.size*.57;
+  const planeY = y + (landing-y)*t + Math.sin(t*Math.PI)*sky.size*.04;
+  const exit = Math.max(0, (approach-.83)/.17);
+  fly(launchX+(x-launchX)*(1-t)**1.7, planeY+(startY-landing)*exit,
+    pointer+(width-pointer)*(1-t)**1.35, angle+(Math.PI/2-angle)*t,
+    (.05+.25*orbit.cos)*(1-t)+orbit.roll);
+}
 
 function layoutRoute() {
   const box = route.getBoundingClientRect();
   const button = next.getBoundingClientRect();
+  routeLeft = box.left - main.getBoundingClientRect().left;
   const startX = button.left + button.width / 2 - box.left;
+  launchX = startX + routeLeft;
+  sky = {
+    x: stage.offsetLeft + stage.offsetWidth/2,
+    y: stage.offsetTop + stage.offsetHeight*.49,
+    size: Math.min(stage.offsetWidth*1.1, stage.offsetHeight*1.39),
+  };
   startY = next.offsetTop + next.offsetHeight;
+  landing = startY - next.offsetHeight/2;
+  pointer = Math.min(32, Math.max(21, -routeLeft*1.9));
   stopY = headings.map(heading => {
     let center = heading.offsetHeight / 2;
     for (let element: HTMLElement | null = heading; element && element !== main; element = element.offsetParent as HTMLElement | null) {
@@ -49,17 +120,31 @@ function drawRoute() {
   frame = 0;
   const top = main.getBoundingClientRect().top;
   const maxScroll = document.documentElement.scrollHeight - innerHeight;
-  const atEnd = scrollY >= maxScroll - 1;
   const end = stopY.at(-1)!;
-  const y = atEnd || reduced.matches ? end : Math.min(end, innerHeight * .46 - top);
+  // Ease into the contact heading even if it sits below the tracking height.
+  const remaining = Math.max(0, maxScroll - scrollY);
+  const finish = Math.max(0, 1 - remaining / (innerHeight * .42));
+  const focus = innerHeight * .46 - top;
+  const y = Math.min(end, focus + Math.max(0, end-focus-remaining)*finish*finish);
   // Map the first curved stretch to the same scroll interval as the first transition.
   const fraction = Math.max(0, (y - startY) / (stopY[0] - startY));
   const distance = y < stopY[0] ? fraction * bendLength : bendLength + y - stopY[0];
   const point = y < stopY[0] ? track.getPointAtLength(distance) : { x: 0, y };
   progress.style.strokeDasharray = distance + ' ' + (bendLength + end);
-  packet.setAttribute('cx', String(point.x));
-  packet.setAttribute('cy', String(point.y));
-  packet.style.visibility = y <= startY || y >= end ? 'hidden' : 'visible';
+  const handoff = Math.max(1, startY + top + scrollY - innerHeight*.46);
+  approach = Math.min(1, Math.max(0, scrollY/handoff));
+  if (reduced.matches) approach = y < startY ? 0 : 1;
+  plane.classList.toggle('on-route', approach > .72);
+  next.inert = approach >= 1;
+  next.style.opacity = String(Math.min(1, (1-approach)/.17));
+  arrow.style.opacity = String(Math.max(0, Math.min(1, (.85-approach)/.17)));
+  if (approach < 1) {
+    approachRoute();
+  } else {
+    const tangent = track.getPointAtLength(Math.min(distance+1,bendLength+end));
+    const angle = y >= stopY[0] ? Math.PI/2 : Math.atan2(tangent.y-point.y,tangent.x-point.x);
+    fly(point.x + routeLeft, point.y, pointer, angle);
+  }
   nodes.forEach((node, i) => node.classList.toggle('passed', stopY[i] <= y));
   field.style.setProperty('--drift', reduced.matches ? '0%' : (scrollY / Math.max(1, maxScroll)) * 45 + '%');
 }
@@ -71,6 +156,10 @@ const layoutObserver = new ResizeObserver(layoutRoute);
 layoutObserver.observe(main);
 main.querySelectorAll('section').forEach(section => layoutObserver.observe(section));
 layoutRoute();
+createCloud(stage, (x:number, y:number, sin:number, cos:number, roll:number) => {
+  orbit = { x, y, sin, cos, roll };
+  if (approach < 1) approachRoute();
+}, () => approach);
 window.addEventListener('scroll', requestDraw, { passive: true });
 window.addEventListener('resize', layoutRoute);
 reduced.addEventListener('change', requestDraw);
