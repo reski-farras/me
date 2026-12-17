@@ -7,10 +7,19 @@ export const projects = [
     diagram: { source: 'Host A', paths: ['Switch 1', 'Switch 2'], target: 'Host B', action: 'Alihkan jalur' }
   },
   {
-    id: 'monitor', color: 'green', field: 'Infrastructure', title: 'Network Dev Final Project',
-    description: 'Membangun layanan jaringan dalam container Docker dan menyatukan pemantauannya lewat dashboard Django.',
+    id: 'monitor', color: 'green', field: 'Network Development', title: 'Dashboard SDN untuk Topologi & Load Balancing',
+    github: 'https://github.com/shrlyza22/Final-Project-Netdev',
+    image: 'images/deployment-netdev.webp',
+    description: 'Dashboard untuk melihat topologi Mininet dan memantau pembagian trafik yang diatur Ryu Controller.',
+    contributions: [
+      'Memimpin kelompok, membagi pekerjaan, dan memastikan tiap komponen siap saat integrasi.',
+      'Menyiapkan VM dan memasang dependensi awal untuk controller, emulator jaringan, dan website.',
+      'Menghubungkan kedua VM agar switch di Mininet dapat berkomunikasi dengan Ryu Controller.',
+      'Men-deploy website monitoring dan menghubungkannya ke REST API untuk mengambil data topologi.',
+      'Menyiapkan koneksi WebSocket agar dashboard bisa menerima pembaruan jaringan saat berjalan.',
+    ],
     detail: 'Layanan yang terpisah mengirimkan data jaringan ke satu dashboard sehingga kondisi infrastruktur dapat dipantau dari satu tempat.',
-    tools: ['Docker', 'Django', 'SDN'], protocol: 'Cloud',
+    tools: ['Mininet', 'Ryu', 'REST API', 'WebSocket'], protocol: 'NetDev',
     diagram: { source: 'Docker', paths: ['Layanan A', 'Layanan B'], target: 'Django', action: 'Pilih layanan lain' }
   },
   {

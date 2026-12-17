@@ -74,9 +74,11 @@ function approachRoute() {
   const t = approach * approach * (3 - 2 * approach);
   const x = sky.x + sky.size * orbit.x;
   const y = sky.y + sky.size * orbit.y;
-  const angle = -.38 + orbit.sin*.22;
+  const heading = Math.atan2(.135*orbit.sin,.34*orbit.cos);
+  const angle = heading < -Math.PI/2 ? heading + 2*Math.PI : heading;
+  plane.style.zIndex = approach < .08 && orbit.cos > 0 ? '0' : '4';
   // Curve down from the clouds, arriving at the arrow with a vertical tangent.
-  const width = sky.size*.57;
+  const width = sky.size*(.24-.035*orbit.cos);
   const planeY = y + (landing-y)*t + Math.sin(t*Math.PI)*sky.size*.04;
   const exit = Math.max(0, (approach-.83)/.17);
   fly(launchX+(x-launchX)*(1-t)**1.7, planeY+(startY-landing)*exit,
@@ -141,6 +143,7 @@ function drawRoute() {
   if (approach < 1) {
     approachRoute();
   } else {
+    plane.style.zIndex = '4';
     const tangent = track.getPointAtLength(Math.min(distance+1,bendLength+end));
     const angle = y >= stopY[0] ? Math.PI/2 : Math.atan2(tangent.y-point.y,tangent.x-point.x);
     fly(point.x + routeLeft, point.y, pointer, angle);

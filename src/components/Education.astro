@@ -11,7 +11,7 @@ const entries = [
   },
   {
     label: 'SMA', years: '2021 — 2024', school: 'MAS YAPENA',
-    program: 'Ilmu Pengetahuan Alam', note: 'Aceh, Indonesia',
+    program: 'Ilmu Pengetahuan Alam', note: 'Gue menyelesaikan pendidikan jurusan IPA di MAS YAPENA, Lhokseumawe. Selain belajar sains, gue mendalami ilmu agama dan menghafal Al-Qur’an sebagai bagian dari keseharian di dayah.',
     metric: 'Nilai akhir', score: '92.4', max: 100,
     topics: [],
   },
@@ -64,13 +64,7 @@ const entries = [
       </div>
     </div>
     <div class="campus school" hidden>
-      <div class="school-logo" aria-hidden="true">
-        <!-- Replace the temporary book icon with the supplied school emblem. -->
-        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.5">
-          <path d="M24 5 41 11v12Q41 36 24 44 7 36 7 23V11z"/>
-          <path d="M24 18q-5-3-10-2v12q5-1 10 2 5-3 10-2V16q-5-1-10 2v12"/>
-        </svg>
-      </div>
+      <img class="yapena" src={logo.replace('telkom.png','yapena.webp')} width="447" height="447" alt="Lambang Dayah Modern YAPENA Lhokseumawe" loading="lazy"/>
     </div>
   </div>
 </section>
@@ -163,5 +157,16 @@ const entries = [
     .note { margin-top: 12px; }
     ul { margin-top: 15px; }
     article[hidden] { display: none; }
+  }
+</style>
+<style>
+  .campuses { grid-column:1; grid-row:1; }
+  .study-guide { grid-column:2; grid-row:1; }
+  .yapena { width:min(64%,240px); height:auto; mix-blend-mode:multiply; }
+  @media(max-width:800px) {
+    #education { grid-template-columns:clamp(48px,12vw,90px) minmax(0,1fr); gap:12px; align-items:start; }
+    .campuses { width:100%; margin-top:8px; }
+    .emblem,.yapena { width:100%; }
+    .telkom::after { height:10px; }
   }
 </style>

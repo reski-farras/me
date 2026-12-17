@@ -16,7 +16,10 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   </div>
   {projects.map((p, i) => (
     <article id={p.id} role="tabpanel" aria-labelledby={'tab-' + p.id} tabindex="0" class={'spread ' + p.color}>
-      <div class="light-table" data-path="0">
+      {p.image ? <figure class="deployment">
+        <a href={base+p.image} target="_blank" rel="noopener" aria-label="Buka gambar deployment awal ukuran penuh"><img src={base+p.image} width="1919" height="929" loading="lazy" alt="Topologi diamond dengan empat switch dan empat host. Status API Connected."/></a>
+        <figcaption>Deployment awal <span>Topologi Mininet terhubung ke Ryu Controller.</span></figcaption>
+      </figure> : <div class="light-table" data-path="0">
         <div class="diagram-head" aria-hidden="true"><span>{p.field}</span><span>{String(i+1).padStart(2,'0')} / {String(projects.length).padStart(2,'0')}</span></div>
         <svg class="diagram" viewBox="0 0 420 210" aria-hidden="true">
           {p.diagram.paths.map((label, j) => (
@@ -44,13 +47,13 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           {p.diagram.action}
         </button>
         <span class="sr-only" role="status">{p.diagram.paths[0]}</span>
-      </div>
+      </div>}
       <div class="record">
         <p class="byline">{p.field}</p>
         <h3>{p.title}</h3>
         <p class="description">{p.description}</p>
         <ul aria-label="Teknologi">{p.tools.map(tool => <li>{tool}</li>)}</ul>
-        <details><summary>Detail proyek</summary><p>{p.detail}</p></details>
+        {p.contributions ? <details open><summary>Peran gue sebagai ketua kelompok</summary><ol>{p.contributions.map(item => <li>{item}</li>)}</ol></details> : <details><summary>Detail proyek</summary><p>{p.detail}</p></details>}
         <a class="github-link" href={p.github ?? 'https://github.com/reski-farras?tab=repositories'} target="_blank" rel="noopener">
           <svg viewBox="0 0 128 128" width="20" height="20" aria-hidden="true" set:html={icons.icons.github.body}/>
           {p.github ? 'Kode di GitHub' : 'Semua repo GitHub'} <span aria-hidden="true">↗</span>
@@ -104,6 +107,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   window.addEventListener('hashchange', openLinkedProject);
   panels.forEach(panel => {
     const table = panel.querySelector<HTMLElement>('.light-table')!;
+    if (!table) return;
     const branches = table.querySelectorAll('.branch text');
     table.querySelector('button')!.addEventListener('click', () => {
       const next = table.dataset.path === '0' ? 1 : 0;
@@ -113,6 +117,13 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   });
 </script>
 <style>
+  .deployment { margin:0; align-self:center; overflow:hidden; background:white; border:1px solid var(--line); border-radius:18px; }
+  .deployment a { display:block; cursor:zoom-in; }
+  .deployment img { display:block; width:100%; height:auto; }
+  .deployment figcaption { padding:16px 20px; border-top:1px solid var(--line); font-weight:650; }
+  .deployment figcaption span { display:block; color:var(--muted); font-size:.9rem; font-weight:400; }
+  .record ol { padding-inline-start:1.4em; color:var(--muted); }
+  .record ol li + li { margin-top:.45em; }
   .gold { --tone:#895400; --wash:#fff0c9; }
   .diagram-head { display:flex; width:100%; justify-content:space-between; padding-inline:10px; font: .82rem var(--mono); }
   .diagram .branch .flow { fill:currentColor; stroke:white; display:none; }

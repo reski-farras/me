@@ -103,9 +103,10 @@ export function createCloud(stage, onFlight, approach) {
     const scale=Math.min(w,h*1.39);
     const x=w/2,y=h*.49;
     ctx.clearRect(0,0,w,h);
-    const angle=time*.86;
-    const dx=.095*Math.sin(angle)+tiltX*.046;
-    const dy=-.05-.064*Math.cos(angle)+tiltY*.045;
+    const phase=time*.76;
+    const angle=phase+.52*Math.sin(phase);
+    const dx=.34*Math.sin(angle)+tiltX*.018;
+    const dy=-.135*Math.cos(angle)+tiltY*.018;
     if (!still) {
       if (time >= nextSpin && approach() < .05) startRoll();
       // Finish a roll sooner when the plane leaves the sky for the scroll track.
@@ -124,11 +125,7 @@ export function createCloud(stage, onFlight, approach) {
     ctx.lineDashOffset=-time*.016;
     ctx.lineCap='round';
     ctx.beginPath();
-    ctx.moveTo(-.48,.20);
-    ctx.bezierCurveTo(-.37,.19,-.14,.375,-.12,.215);
-    ctx.bezierCurveTo(-.105,.11,-.26,.16,-.17,.255);
-    ctx.bezierCurveTo(-.08,.35,.18,.32,.21,.20);
-    ctx.bezierCurveTo(.26,.066,-.23,.19,dx-.08,dy+.035);
+    ctx.ellipse(0,0,.34,.135,0,0,tau);
     ctx.stroke();
     ctx.restore();
 
@@ -139,10 +136,7 @@ export function createCloud(stage, onFlight, approach) {
       ctx.drawImage(cloud,-width*.5,-width*.335,width,width*.67);
       ctx.restore();
     }
-    puff(-.28,-.19,.29,1);
-    puff(.27,-.195,.22,3);
-    puff(.265,.165,.39,4);
-    puff(-.315,.107,.265,5);
+    puff(0,0,.52,1);
 
     for(const [i,p] of particles.entries()) {
       const angle=p.angle+time*p.speed;
