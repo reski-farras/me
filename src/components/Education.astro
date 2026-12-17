@@ -6,12 +6,12 @@ const entries = [
     label: 'Kuliah', years: '2024 — sekarang', school: 'Telkom University',
     program: 'S1 Teknik Telekomunikasi',
     metric: 'IPK', score: '3.64', max: 4,
-    note: 'Di lab jaringan, gue belajar melacak kenapa paket data gagal sampai. Dari situ gue mulai ngulik routing dan cara memprogram jaringan.',
+    note: 'Di laboratorium jaringan, saya mempelajari perutean, menelusuri penyebab kegagalan pengiriman paket, dan menulis program untuk mengatur aliran trafik.',
     topics: ['Jaringan komputer', 'Sistem komunikasi', 'Pengolahan sinyal'],
   },
   {
     label: 'SMA', years: '2021 — 2024', school: 'MAS YAPENA',
-    program: 'Ilmu Pengetahuan Alam', note: 'Gue menyelesaikan pendidikan jurusan IPA di MAS YAPENA, Lhokseumawe. Selain belajar sains, gue mendalami ilmu agama dan menghafal Al-Qur’an sebagai bagian dari keseharian di dayah.',
+    program: 'Ilmu Pengetahuan Alam', note: 'Saya menyelesaikan pendidikan jurusan IPA di MAS YAPENA, Lhokseumawe. Kurikulum dayah memadukan pembelajaran sains, pendalaman ilmu agama, dan hafalan Al-Qur’an.',
     metric: 'Nilai akhir', score: '92.4', max: 100,
     topics: [],
   },
@@ -64,7 +64,7 @@ const entries = [
       </div>
     </div>
     <div class="campus school" hidden>
-      <img class="yapena" src={logo.replace('telkom.png','yapena.webp')} width="447" height="447" alt="Lambang Dayah Modern YAPENA Lhokseumawe" loading="lazy"/>
+      <div class="yapena" role="img" aria-label="Lambang Dayah Modern YAPENA Lhokseumawe"><div class="crest">{Array.from({length:9},(_,i)=><img src={logo.replace('telkom.png','yapena.webp')} width="447" height="447" alt="Lambang Dayah Modern YAPENA Lhokseumawe" loading="lazy" style={'--layer:'+i} aria-hidden="true"/>)}</div></div>
     </div>
   </div>
 </section>
@@ -162,7 +162,11 @@ const entries = [
 <style>
   .campuses { grid-column:1; grid-row:1; }
   .study-guide { grid-column:2; grid-row:1; }
-  .yapena { width:min(64%,240px); height:auto; mix-blend-mode:multiply; }
+  .yapena { width:min(64%,240px); perspective:700px; }
+  .crest { position:relative; aspect-ratio:1; transform-style:preserve-3d; transform:rotateX(6deg) rotateY(-18deg); transition:transform .65s var(--ease); }
+  .yapena:hover .crest { transform:rotateX(-4deg) rotateY(12deg); }
+  .crest img { position:absolute; inset:0; width:100%; height:100%; clip-path:polygon(50% 0,100% 37%,83% 96%,18% 98%,0 37%); transform:translateZ(calc(var(--layer)*.8px)); filter:brightness(.42); }
+  .crest img:last-child { filter:none; }
   @media(max-width:800px) {
     #education { grid-template-columns:clamp(48px,12vw,90px) minmax(0,1fr); gap:12px; align-items:start; }
     .campuses { width:100%; margin-top:8px; }

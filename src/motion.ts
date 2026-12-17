@@ -28,7 +28,7 @@ let frame = 0;
 let routeLeft = 0;
 let launchX = 0;
 let sky = { x: 0, y: 0, size: 0 };
-let orbit = { x: 0, y: -.11, sin: 0, cos: 1, roll: 0 };
+let orbit = { x: 0, y: -.11, heading: 0, depth: -1, roll: 0 };
 let approach = 0;
 let landing = 0;
 let pointer = 0;
@@ -74,16 +74,16 @@ function approachRoute() {
   const t = approach * approach * (3 - 2 * approach);
   const x = sky.x + sky.size * orbit.x;
   const y = sky.y + sky.size * orbit.y;
-  const heading = Math.atan2(.135*orbit.sin,.34*orbit.cos);
+  const heading = orbit.heading;
   const angle = heading < -Math.PI/2 ? heading + 2*Math.PI : heading;
-  plane.style.zIndex = approach < .08 && orbit.cos > 0 ? '0' : '4';
+  plane.style.zIndex = approach < .08 && orbit.depth > 0 ? '0' : '4';
   // Curve down from the clouds, arriving at the arrow with a vertical tangent.
-  const width = sky.size*(.24-.035*orbit.cos);
+  const width = sky.size*(.146-.024*orbit.depth);
   const planeY = y + (landing-y)*t + Math.sin(t*Math.PI)*sky.size*.04;
   const exit = Math.max(0, (approach-.83)/.17);
   fly(launchX+(x-launchX)*(1-t)**1.7, planeY+(startY-landing)*exit,
     pointer+(width-pointer)*(1-t)**1.35, angle+(Math.PI/2-angle)*t,
-    (.05+.25*orbit.cos)*(1-t)+orbit.roll);
+    (.05+.25*orbit.depth)*(1-t)+orbit.roll);
 }
 
 function layoutRoute() {
@@ -159,8 +159,8 @@ const layoutObserver = new ResizeObserver(layoutRoute);
 layoutObserver.observe(main);
 main.querySelectorAll('section').forEach(section => layoutObserver.observe(section));
 layoutRoute();
-createCloud(stage, (x:number, y:number, sin:number, cos:number, roll:number) => {
-  orbit = { x, y, sin, cos, roll };
+createCloud(stage, (x:number, y:number, heading:number, depth:number, roll:number) => {
+  orbit = { x, y, heading, depth, roll };
   if (approach < 1) approachRoute();
 }, () => approach);
 window.addEventListener('scroll', requestDraw, { passive: true });

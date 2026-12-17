@@ -3,9 +3,9 @@ export const skillGroups = [
     name: 'Jaringan',
     skills: [
       ['Mininet', 'Membangun topologi virtual untuk menguji rute antarswitch.'],
-      ['Ryu Controller', 'Mengatur aliran paket lewat controller OpenFlow berbasis Python.'],
+      ['Ryu Controller', 'Mengatur aliran paket melalui controller OpenFlow berbasis Python.'],
       ['Wireshark', 'Membaca rekaman paket untuk menelusuri masalah koneksi.'],
-      ['OSPF', 'Menguji perpindahan rute saat salah satu link terputus.'],
+      ['OSPF', 'Menguji perpindahan rute saat salah satu jalur terputus.'],
       ['VLAN', 'Memisahkan segmen jaringan pada switch.'],
     ],
   },
@@ -14,8 +14,8 @@ export const skillGroups = [
     skills: [
       ['Linux', 'Mengelola proses, izin berkas, dan layanan jaringan.'],
       ['Docker', 'Mengemas aplikasi dan dependensinya ke dalam container.'],
-      ['Docker Compose', 'Menjalankan aplikasi, database, dan pemantauan dalam satu konfigurasi.'],
-      ['Nginx', 'Meneruskan request ke beberapa replika aplikasi.'],
+      ['Docker Compose', 'Menjalankan aplikasi, basis data, dan pemantauan dalam satu konfigurasi.'],
+      ['Nginx', 'Meneruskan permintaan ke beberapa replika aplikasi.'],
       ['Prometheus', 'Mengumpulkan metrik layanan untuk memantau kondisi server.'],
     ],
   },
@@ -24,7 +24,7 @@ export const skillGroups = [
     skills: [
       ['Python', 'Menulis skrip otomasi dan mengolah hasil eksperimen.'],
       ['Django', 'Membangun dashboard untuk menampilkan data jaringan.'],
-      ['JavaScript', 'Menghubungkan kontrol antarmuka dengan data di browser.'],
+      ['JavaScript', 'Menghubungkan kontrol antarmuka dengan data pada peramban.'],
       ['Git', 'Melacak perubahan kode dan membandingkan revisi.'],
       ['SQL', 'Menggabungkan tabel dan merangkum hasil pengukuran.'],
     ],

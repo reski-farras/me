@@ -53,12 +53,13 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         <h3>{p.title}</h3>
         <p class="description">{p.description}</p>
         <ul aria-label="Teknologi">{p.tools.map(tool => <li>{tool}</li>)}</ul>
-        {p.contributions ? <details open><summary>Peran gue sebagai ketua kelompok</summary><ol>{p.contributions.map(item => <li>{item}</li>)}</ol></details> : <details><summary>Detail proyek</summary><p>{p.detail}</p></details>}
+        {!p.contributions && <details><summary>Detail proyek</summary><p>{p.detail}</p></details>}
         <a class="github-link" href={p.github ?? 'https://github.com/reski-farras?tab=repositories'} target="_blank" rel="noopener">
           <svg viewBox="0 0 128 128" width="20" height="20" aria-hidden="true" set:html={icons.icons.github.body}/>
           {p.github ? 'Kode di GitHub' : 'Semua repo GitHub'} <span aria-hidden="true">↗</span>
         </a>
       </div>
+      {p.contributions && <section class="responsibilities"><h4>Kontribusi sebagai ketua kelompok</h4><ul>{p.contributions.map(item => <li>{item}</li>)}</ul></section>}
     </article>
   ))}
 </section>
@@ -218,4 +219,14 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     .light-table { padding: 18px 2%; }
     .diagram text { font-size: 18px; }
   }
+#monitor { align-items:start; row-gap:28px; }
+  #monitor .record { grid-area:1/1; }
+  #monitor .deployment { grid-area:1/2; align-self:start; }
+  #monitor h3 { max-width:22ch; font-size:clamp(1.75rem,2.8vw,2.65rem); }
+  .responsibilities { grid-column:1/-1; border-top:1px solid var(--line); padding-top:20px; }
+  .responsibilities h4 { margin:0 0 12px; font-size:1.1rem; }
+  .responsibilities ul { columns:2; column-gap:48px; margin:0; padding-inline-start:1.2em; color:var(--muted); }
+  .responsibilities li { break-inside:avoid; padding:0 0 9px 3px; }
+  .responsibilities li::marker { color:var(--tone); }
+  @media(max-width:700px){ #monitor .deployment {grid-area:2/1;} .responsibilities ul {columns:1;} }
 </style>
