@@ -107,7 +107,29 @@ export function createCloud(stage, onFlight, approach) {
       ctx.drawImage(cloud,-width*.5,-width*.335,width,width*.67);
       ctx.restore();
     }
-    puff(0,0,.52,1);
+    // A distant radio link gives the cloud a ground plane and a sense of scale.
+    ctx.save();
+    ctx.translate(x-tiltX*4,y-tiltY*3);
+    ctx.scale(scale,scale);
+    for(const [u,v,height] of [[-.32,.15,.065],[.30,.13,.085]]) {
+      ctx.strokeStyle='#607fa680';
+      ctx.lineWidth=.0022;
+      ctx.beginPath();
+      ctx.moveTo(u-.018,v); ctx.lineTo(u,v-height); ctx.lineTo(u+.018,v);
+      ctx.moveTo(u-.012,v-.018); ctx.lineTo(u+.007,v-.04);
+      ctx.moveTo(u+.012,v-.018); ctx.lineTo(u-.007,v-.04);
+      ctx.stroke();
+      for(let i=0;i<2;i++) {
+        const progress=(time*.32+i*.5)%1;
+        ctx.strokeStyle='rgba(68,130,206,'+(.45*(1-progress))+')';
+        const radius=.011+.034*progress;
+        for(const direction of [0,Math.PI]){
+          ctx.beginPath();ctx.arc(u,v-height,radius,direction-.65,direction+.65);ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+    puff(0,0,.54,1);
 
     if(!still) schedule();
   }

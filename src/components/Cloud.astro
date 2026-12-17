@@ -8,6 +8,11 @@
 </div>
 <style>
   .cloud-stage { position: relative; z-index:1; min-width: 0; height: clamp(330px, min(46vw,65svh),610px); }
+  .cloud-stage::before {
+    content:""; position:absolute; inset:8% 0 4%; z-index:-1; pointer-events:none;
+    background:radial-gradient(ellipse at 32% 64%,#99dacc80,transparent 46%),radial-gradient(ellipse at 70% 32%,#ffe6a78a,transparent 44%),radial-gradient(ellipse at 56% 73%,#a7c6fa91,transparent 51%);
+    border-radius:50%; filter:blur(16px);
+  }
   .spin {
     display: block;
     width: 110%;

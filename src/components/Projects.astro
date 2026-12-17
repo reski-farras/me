@@ -17,8 +17,8 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   {projects.map((p, i) => (
     <article id={p.id} role="tabpanel" aria-labelledby={'tab-' + p.id} tabindex="0" class={'spread ' + p.color}>
       {p.image ? <figure class="deployment">
-        <a href={base+p.image} target="_blank" rel="noopener" aria-label="Buka gambar deployment awal ukuran penuh"><img src={base+p.image} width="1919" height="929" loading="lazy" alt="Topologi diamond dengan empat switch dan empat host. Status API Connected."/></a>
-        <figcaption>Deployment awal <span>Topologi Mininet terhubung ke Ryu Controller.</span></figcaption>
+        <a href={base+p.image} target="_blank" rel="noopener" aria-label={'Buka gambar ukuran penuh: '+p.visual.title}><img src={base+p.image} width={p.visual.width} height={p.visual.height} loading="lazy" alt={p.visual.alt}/></a>
+        <figcaption>{p.visual.title}<span>{p.visual.caption}</span></figcaption>
       </figure> : <div class="light-table" data-path="0">
         <div class="diagram-head" aria-hidden="true"><span>{p.field}</span><span>{String(i+1).padStart(2,'0')} / {String(projects.length).padStart(2,'0')}</span></div>
         <svg class="diagram" viewBox="0 0 420 210" aria-hidden="true">
@@ -53,13 +53,15 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         <h3>{p.title}</h3>
         <p class="description">{p.description}</p>
         <ul aria-label="Teknologi">{p.tools.map(tool => <li>{tool}</li>)}</ul>
-        {!p.contributions && <details><summary>Detail proyek</summary><p>{p.detail}</p></details>}
+        <details class="contributions">
+          <summary>{p.id === 'monitor' ? 'Kontribusi sebagai ketua kelompok' : 'Kontribusi saya'}</summary>
+          <ol>{p.contributions.map((item,index) => <li style={'--order:'+index}>{item}</li>)}</ol>
+        </details>
         <a class="github-link" href={p.github ?? 'https://github.com/reski-farras?tab=repositories'} target="_blank" rel="noopener">
           <svg viewBox="0 0 128 128" width="20" height="20" aria-hidden="true" set:html={icons.icons.github.body}/>
           {p.github ? 'Kode di GitHub' : 'Semua repo GitHub'} <span aria-hidden="true">↗</span>
         </a>
       </div>
-      {p.contributions && <section class="responsibilities"><h4>Kontribusi sebagai ketua kelompok</h4><ul>{p.contributions.map(item => <li>{item}</li>)}</ul></section>}
     </article>
   ))}
 </section>
@@ -219,14 +221,14 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     .light-table { padding: 18px 2%; }
     .diagram text { font-size: 18px; }
   }
-#monitor { align-items:start; row-gap:28px; }
-  #monitor .record { grid-area:1/1; }
-  #monitor .deployment { grid-area:1/2; align-self:start; }
-  #monitor h3 { max-width:22ch; font-size:clamp(1.75rem,2.8vw,2.65rem); }
-  .responsibilities { grid-column:1/-1; border-top:1px solid var(--line); padding-top:20px; }
-  .responsibilities h4 { margin:0 0 12px; font-size:1.1rem; }
-  .responsibilities ul { columns:2; column-gap:48px; margin:0; padding-inline-start:1.2em; color:var(--muted); }
-  .responsibilities li { break-inside:avoid; padding:0 0 9px 3px; }
-  .responsibilities li::marker { color:var(--tone); }
-  @media(max-width:700px){ #monitor .deployment {grid-area:2/1;} .responsibilities ul {columns:1;} }
+.spread { align-items:start; }
+  .deployment { align-self:start; }
+  #sdn .deployment img { object-fit:contain; height:clamp(220px,26vw,390px); }
+  .contributions { border-block:1px solid var(--line); margin-block:16px 6px; }
+  .contributions summary { cursor:pointer; color:var(--tone); padding-block:13px; }
+  .contributions ol { display:grid; gap:8px; list-style:none; margin:0; padding:0 0 14px; }
+  .contributions li { color:var(--muted); font-weight:400; line-height:1.5; padding:12px 15px; border:1px solid color-mix(in srgb,var(--tone) 30%,white); border-inline-start:3px solid var(--tone); border-radius:10px; background:color-mix(in srgb,var(--wash) 65%,white); }
+  @media(prefers-reduced-motion:no-preference){
+    .contributions[open] li { animation:focus-in .34s var(--ease) calc(var(--order)*95ms) backwards; }
+  }
 </style>
