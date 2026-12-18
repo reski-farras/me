@@ -47,6 +47,51 @@ const folds = Array.from(plane.querySelectorAll<SVGGElement>('[data-fold]'), (fa
 let lastBank = 0;
 let inverted = false;
 
+const trail = route.querySelector<SVGGElement>('.star-trail')!;
+const starColors = ['#efb126', '#4083e8', '#dd695e', '#29a87a', '#ab74cb'];
+let previousTail: { x: number; y: number; time: number } | undefined;
+let starIndex = 0;
+
+function scatterStars(x: number, y: number, width: number, angle: number) {
+  if (reduced.matches || document.hidden) {
+    previousTail = undefined;
+    return;
+  }
+  const now = performance.now();
+  const cos = Math.cos(angle), sin = Math.sin(angle);
+  const end = { x: x - routeLeft - width * .23 * cos, y: y - width * .23 * sin, time: now };
+  const start = previousTail;
+  if (start && now - start.time < 16) return;
+  previousTail = end;
+  if (!start || now - start.time > 1200) return;
+  const distance = Math.hypot(end.x-start.x,end.y-start.y);
+  if (distance < .05 || distance > 150) return;
+
+  // Interpolate emitters along the travelled segment when rendering at lower frame rates.
+  const count = Math.min(6, Math.max(1, Math.round((now-start.time)/15)));
+  for (let i=1; i<=count; i++) {
+    const position = i/count;
+    const side = (Math.random()-.5)*width*.11;
+    const originX = start.x+(end.x-start.x)*position-side*sin;
+    const originY = start.y+(end.y-start.y)*position+side*cos;
+    const drift = width*(.12+Math.random()*.27);
+    const spread = (Math.random()-.5)*width*.33;
+    const radius = Math.min(3.6, Math.max(1.4,width*.036))*(.56+Math.random()*.65);
+    const star = document.createElementNS('http://www.w3.org/2000/svg','path');
+    star.setAttribute('d','M0 -1 Q.12 -.14 1 0 Q.13 .14 0 1 Q-.13 .14 -1 0 Q-.13 -.14 0 -1Z');
+    star.setAttribute('fill',starColors[starIndex++ % starColors.length]);
+    trail.append(star);
+    const from = `translate(${originX}px,${originY}px) scale(${radius})`;
+    const to = `translate(${originX-drift*cos-spread*sin}px,${originY-drift*sin+spread*cos}px) rotate(65deg) scale(${radius*.24})`;
+    const animation = star.animate([
+      { transform:from, opacity:0 },
+      { opacity:.95, offset:.13 },
+      { transform:to, opacity:0 },
+    ], { duration:650+Math.random()*450, easing:'ease-out' });
+    animation.onfinish = () => star.remove();
+  }
+}
+
 function bankWings(bank: number) {
   if (bank === lastBank) return;
   lastBank = bank;
@@ -66,6 +111,7 @@ function bankWings(bank: number) {
 
 function fly(x: number, y: number, width: number, angle: number, bank = 0) {
   bankWings(bank);
+  scatterStars(x,y,width,angle);
   plane.style.transform = `translate3d(${x}px,${y}px,0) scale(${width/320}) rotateZ(${angle}rad)`;
   plane.style.visibility = 'visible';
 }

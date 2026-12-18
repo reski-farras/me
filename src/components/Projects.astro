@@ -19,35 +19,13 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       {p.image ? <figure class="deployment">
         <a href={base+p.image} target="_blank" rel="noopener" aria-label={'Buka gambar ukuran penuh: '+p.visual.title}><img src={base+p.image} width={p.visual.width} height={p.visual.height} loading="lazy" alt={p.visual.alt}/></a>
         <figcaption>{p.visual.title}<span>{p.visual.caption}</span></figcaption>
-      </figure> : <div class="light-table" data-path="0">
-        <div class="diagram-head" aria-hidden="true"><span>{p.field}</span><span>{String(i+1).padStart(2,'0')} / {String(projects.length).padStart(2,'0')}</span></div>
-        <svg class="diagram" viewBox="0 0 420 210" aria-hidden="true">
-          {p.diagram.paths.map((label, j) => (
-            <g class="branch">
-              <path id={p.id+'-route-'+j} d={`M53 105 C130 105 106 ${j ? 169 : 41} 158 ${j ? 169 : 41} H262 C314 ${j ? 169 : 41} 290 105 367 105`}/>
-              <circle class="flow" r="5">
-                <animateMotion dur="1.8s" repeatCount="indefinite"><mpath href={'#'+p.id+'-route-'+j}/></animateMotion>
-              </circle>
-              <g transform={`translate(210 ${j ? 169 : 41})`}>
-                <rect x="-68" y="-21" width="136" height="42" rx="12"/>
-                <text y="5">{label}</text>
-              </g>
-            </g>
-          ))}
-          {[p.diagram.source, p.diagram.target].map((label, j) => (
-            <g transform={`translate(${j ? 367 : 53} 105)`}>
-              <circle r="26" />
-              <path class="device" d={j ? 'M-11 -9h22V5h-22z M0 5v5 M-6 10H6' : 'M-10 -10H10V-2H-10Z M-10 2H10V10H-10Z M-6 -6h2 M-6 6h2'} />
-              <text y="48">{label}</text>
-            </g>
-          ))}
+      </figure> : <figure class="missing-preview" aria-label="Pratinjau gambar proyek belum tersedia">
+        <svg viewBox="0 0 220 64" aria-hidden="true" fill="none">
+          <path class="pulse-base" d="M4 38H66l9-9 9 11 12-31 13 49 12-20h95"/>
+          <path class="pulse-signal" pathLength="100" d="M4 38H66l9-9 9 11 12-31 13 49 12-20h95"/>
         </svg>
-        <button class="reroute" type="button">
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7h17l-4-4m5 14H4l4 4" /></svg>
-          {p.diagram.action}
-        </button>
-        <span class="sr-only" role="status">{p.diagram.paths[0]}</span>
-      </div>}
+        <figcaption>Not found</figcaption>
+      </figure>}
       <div class="record">
         <p class="byline">{p.field}</p>
         <h3>{p.title}</h3>
@@ -57,10 +35,10 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           <summary>{p.id === 'monitor' ? 'Kontribusi sebagai ketua kelompok' : 'Kontribusi saya'}</summary>
           <ol>{p.contributions.map((item,index) => <li style={'--order:'+index}>{item}</li>)}</ol>
         </details>
-        <a class="github-link" href={p.github ?? 'https://github.com/reski-farras?tab=repositories'} target="_blank" rel="noopener">
+        {p.id !== 'health' && <a class="github-link" href={p.github ?? 'https://github.com/reski-farras?tab=repositories'} target="_blank" rel="noopener">
           <svg viewBox="0 0 128 128" width="20" height="20" aria-hidden="true" set:html={icons.icons.github.body}/>
           {p.github ? 'Kode di GitHub' : 'Semua repo GitHub'} <span aria-hidden="true">↗</span>
-        </a>
+        </a>}
       </div>
     </article>
   ))}
@@ -108,18 +86,18 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   select(0);
   openLinkedProject();
   window.addEventListener('hashchange', openLinkedProject);
-  panels.forEach(panel => {
-    const table = panel.querySelector<HTMLElement>('.light-table')!;
-    if (!table) return;
-    const branches = table.querySelectorAll('.branch text');
-    table.querySelector('button')!.addEventListener('click', () => {
-      const next = table.dataset.path === '0' ? 1 : 0;
-      table.dataset.path = String(next);
-      table.querySelector('[role=status]')!.textContent = branches[next].textContent;
-    });
-  });
+
 </script>
 <style>
+  .missing-preview { display:grid; justify-items:center; align-content:center; gap:10px; aspect-ratio:1.88; margin:0; border-radius:18px; border:1px solid color-mix(in srgb,var(--tone) 16%,white); background:radial-gradient(ellipse at center,var(--wash),#fffcfb 76%); }
+  .missing-preview svg { width:42%; overflow:visible; stroke:var(--tone); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .pulse-base { opacity:.22; }
+  .pulse-signal { stroke-dasharray:19 101; }
+  .missing-preview figcaption { color:var(--tone); font-weight:620; }
+  @media(prefers-reduced-motion:no-preference) {
+    .pulse-signal { animation:preview-pulse 3.8s linear infinite; }
+    @keyframes preview-pulse { from { stroke-dashoffset:20; } to { stroke-dashoffset:-100; } }
+  }
   .deployment { margin:0; align-self:center; overflow:hidden; background:white; border:1px solid var(--line); border-radius:18px; }
   .deployment a { display:block; cursor:zoom-in; }
   .deployment img { display:block; width:100%; height:auto; }
@@ -128,11 +106,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   .record ol { padding-inline-start:1.4em; color:var(--muted); }
   .record ol li + li { margin-top:.45em; }
   .gold { --tone:#895400; --wash:#fff0c9; }
-  .diagram-head { display:flex; width:100%; justify-content:space-between; padding-inline:10px; font: .82rem var(--mono); }
-  .diagram .branch .flow { fill:currentColor; stroke:white; display:none; }
-  @media (prefers-reduced-motion:no-preference) {
-    [data-path="0"] .branch:first-child .flow, [data-path="1"] .branch:nth-child(2) .flow { display:block; }
-  }
   .github-link { display:inline-flex; align-items:center; gap:10px; min-height:46px; border-radius:24px; padding:0 18px; margin-top:12px; color:white; background:#172331; font-size:.92rem; font-weight:600; transition:transform .25s, background .25s; }
   .github-link svg { filter:brightness(0) invert(1); }
   .github-link:hover { background:var(--tone); transform:translateY(-2px); }
@@ -166,60 +139,19 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   .folders button[aria-selected=true]::after { transform: scaleX(1); }
   .folders button[aria-selected=true], .folders button:hover { color: var(--tone); }
   .spread { display: grid; grid-template-columns: 1.1fr 1fr; gap: 7%; align-items: center; padding-top: 36px; }
-  .light-table {
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    border-radius: 24px;
-    padding: 28px 5%;
-    background: radial-gradient(#23497620 1px,transparent 1px) 0 0/18px 18px, linear-gradient(145deg, white, var(--wash));
-    color: var(--tone);
-    box-shadow: inset 0 0 0 1px #334b6510;
-  }
-  .diagram { width: 100%; overflow: visible; }
-  .diagram text { text-anchor: middle; fill: #20344c; font-weight: 600; font-size: 15px; }
-  .branch path, .device { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-  .branch { opacity: .52; transition: opacity .4s; color: #718398; }
-  .branch rect, .diagram circle { stroke: currentColor; stroke-width: 1.4; fill: white; }
-  [data-path="0"] .branch:first-child, [data-path="1"] .branch:nth-child(2) { opacity: 1; color: var(--tone); }
-  [data-path="0"] .branch:first-child path, [data-path="1"] .branch:nth-child(2) path {
-    stroke-dasharray: 7 6;
-    animation: transmit 3.6s linear;
-  }
-  [data-path="0"] .branch:first-child rect, [data-path="1"] .branch:nth-child(2) rect { fill: var(--wash); }
-  @keyframes transmit { to { stroke-dashoffset: -208; } }
-  .reroute {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 0 18px;
-    background: white;
-    border: 1px solid var(--line);
-    border-radius: 28px;
-    font-size: .88rem;
-    font-weight: 600;
-    transition: color .25s, background .25s;
-  }
-  .reroute:hover { background: var(--tone); color: white; }
-  .reroute svg { transition: transform .45s var(--ease); }
-  [data-path="1"] .reroute svg { transform: rotate(180deg); }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .byline { color: var(--tone); font-weight: 650; margin-bottom: 10px; }
   .record h3 { font-size: clamp(1.8rem, 3vw, 3rem); margin-bottom: 16px; }
   .description, details p { color: var(--muted); }
   .record ul { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; padding: 0; margin: 18px 0; }
   .record li { font-size: .9rem; color: var(--tone); font-weight: 620; }
   summary { font-size: .94rem; font-weight: 600; padding: 10px 0; }
-  .spread:not([hidden]) .record, .spread:not([hidden]) .diagram { animation: focus-in .45s var(--ease) backwards; }
+  .spread:not([hidden]) .record { animation: focus-in .45s var(--ease) backwards; }
   @keyframes focus-in { from { opacity: .3; transform: translateY(8px); } }
   @media (max-width: 700px) {
     .section-head { margin-bottom: 12px; gap: 4px; }
     .spread { grid-template-columns: minmax(0,1fr); gap: 24px; padding-top: 20px; }
     .folders { gap: 4px; justify-content:space-between; }
     .folders button { font-size:.85rem; gap:4px; padding:0 1px; }
-    .light-table { padding: 18px 2%; }
-    .diagram text { font-size: 18px; }
   }
 .spread { align-items:start; }
   .deployment { align-self:start; }

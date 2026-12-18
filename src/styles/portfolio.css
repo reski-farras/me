@@ -100,10 +100,11 @@ main > #about::before { display: none; }
   z-index: 4;
   pointer-events: none;
   visibility: hidden;
-  filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 13px #79bcffe6) drop-shadow(0 8px 14px #487bd555);
+  filter: drop-shadow(0 0 5px #fff7d4) drop-shadow(0 0 12px #ffc04bcc) drop-shadow(0 6px 10px #ae712449);
   will-change: transform;
 }
-.paper-plane.on-route { filter: drop-shadow(0 0 14px #fff) drop-shadow(0 10px 8px #1c437759); }
+.paper-plane.on-route { filter:drop-shadow(0 0 8px #ffd786); }
+@media (prefers-reduced-motion:reduce) { .star-trail { display:none; } }
 .hero {
   display: grid;
   grid-template-columns: 1fr 1.05fr;

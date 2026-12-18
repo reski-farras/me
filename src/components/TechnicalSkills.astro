@@ -1,12 +1,11 @@
 ---
-import { skillGroups } from '../skills.js';
+import { skillGroups, skillKey } from '../skills.js';
 import { projects } from '../projects.js';
 import SkillIcon from './SkillIcon.astro';
 import '../styles/skills.css';
 
 const skills = skillGroups.flatMap(({ name: group, skills }, i) => skills.map(([name, usage]) => {
-  const tool = name === 'Ryu Controller' ? 'Ryu' : name;
-  const related = projects.filter(project => project.tools.some(value => value.toLowerCase() === tool.toLowerCase()));
+  const related = projects.filter(project => project.tools.some(value => skillKey(value) === skillKey(name)));
   return { group, name, usage, related, tone: i % 4 };
 }));
 ---

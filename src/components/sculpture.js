@@ -68,6 +68,19 @@ export function createCloud(stage, onFlight, approach) {
   if(!ctx) return;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const cloud=cloudSurface(680);
+  const gleams=['101,164,252','110,205,181','246,186,89','243,153,142'].map(rgb=>{
+    const sprite=document.createElement('canvas');
+    sprite.width=sprite.height=48;
+    const brush=sprite.getContext('2d');
+    const light=brush.createRadialGradient(24,24,0,24,24,24);
+    light.addColorStop(0,'white');
+    light.addColorStop(.18,'rgba('+rgb+',.95)');
+    light.addColorStop(.52,'rgba('+rgb+',.35)');
+    light.addColorStop(1,'rgba('+rgb+',0)');
+    brush.fillStyle=light;
+    brush.fillRect(0,0,48,48);
+    return sprite;
+  });
   spin.classList.add('ready');
   let w=0,h=0,frame=0,visible=true,last=0,time=0;
   let aimX=0,aimY=0,tiltX=0,tiltY=0;
@@ -107,26 +120,18 @@ export function createCloud(stage, onFlight, approach) {
       ctx.drawImage(cloud,-width*.5,-width*.335,width,width*.67);
       ctx.restore();
     }
-    // A distant radio link gives the cloud a ground plane and a sense of scale.
     ctx.save();
-    ctx.translate(x-tiltX*4,y-tiltY*3);
+    ctx.translate(x-tiltX*5,y-tiltY*4);
     ctx.scale(scale,scale);
-    for(const [u,v,height] of [[-.32,.15,.065],[.30,.13,.085]]) {
-      ctx.strokeStyle='#607fa680';
-      ctx.lineWidth=.0022;
-      ctx.beginPath();
-      ctx.moveTo(u-.018,v); ctx.lineTo(u,v-height); ctx.lineTo(u+.018,v);
-      ctx.moveTo(u-.012,v-.018); ctx.lineTo(u+.007,v-.04);
-      ctx.moveTo(u+.012,v-.018); ctx.lineTo(u-.007,v-.04);
-      ctx.stroke();
-      for(let i=0;i<2;i++) {
-        const progress=(time*.32+i*.5)%1;
-        ctx.strokeStyle='rgba(68,130,206,'+(.45*(1-progress))+')';
-        const radius=.011+.034*progress;
-        for(const direction of [0,Math.PI]){
-          ctx.beginPath();ctx.arc(u,v-height,radius,direction-.65,direction+.65);ctx.stroke();
-        }
-      }
+    for(let i=0;i<23;i++) {
+      const angle=i*2.39996;
+      const drift=.009*Math.sin(time*.35+i);
+      const px=Math.cos(angle)*(.22+.15*(i%5)/4)+drift;
+      const py=Math.sin(angle)*(.12+.12*(i%7)/6)-drift;
+      const glow=.56+.28*Math.sin(time*.8+i);
+      const radius=.004+.004*(i%4);
+      ctx.globalAlpha=glow;
+      ctx.drawImage(gleams[i%gleams.length],px-radius,py-radius,radius*2,radius*2);
     }
     ctx.restore();
     puff(0,0,.54,1);

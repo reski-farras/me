@@ -37,11 +37,17 @@ export const projects = [
     diagram: { source: 'Dataset', paths: ['Detak jantung', 'Nyeri dada'], target: 'Model', action: 'Sorot fitur lain' }
   },
   {
-    id: 'finops', color: 'gold', field: 'FinOps', title: 'Cloud Cost Prediction',
-    github: 'https://github.com/reski-farras/ml_webproject',
-    description: 'Mengestimasi biaya komputasi cloud dari pemakaian sumber daya melalui aplikasi Django.',
-    contributions: ['Menghitung efisiensi penggunaan CPU dari perbandingan jam yang digunakan dan diminta.', 'Menggabungkan indikator efisiensi dan penggunaan penyimpanan sebagai masukan model estimasi biaya.', 'Menyajikan estimasi biaya komputasi melalui aplikasi Django.'],
-    tools: ['Python', 'Django', 'pandas'], protocol: 'FinOps',
-    diagram: { source: 'Input', paths: ['Jam CPU', 'Storage (GB)'], target: 'Estimasi', action: 'Sorot input lain' }
+    id: 'finops', color: 'gold', field: 'FinOps', title: 'CloudCost AI',
+    github: 'https://github.com/alfazri-hub/ai-bigdata-dashboard',
+    image: 'images/cloudcost-ai.webp',
+    visual: { title: 'Tim CloudCost AI', caption: 'Halaman tim pada aplikasi estimasi biaya cloud.', alt: 'Halaman tim CloudCost AI yang menampilkan anggota kelompok, termasuk Reski.', width: 1917, height: 1037 },
+    description: 'Aplikasi estimasi biaya cloud berdasarkan penggunaan sumber daya. Saya bertanggung jawab atas pengembangan model pembelajaran mesin.',
+    contributions: [
+      'Menentukan kolom masukan dan target prediksi biaya cloud.',
+      'Menyiapkan data pelatihan dan memilih algoritma yang sesuai untuk memperkirakan biaya.',
+      'Melatih model dan mengevaluasi hasil prediksinya sebelum digunakan pada aplikasi.',
+      'Meninjau perkembangan situs web, laporan, dan materi presentasi agar selaras dengan cara kerja dan hasil model.',
+    ],
+    tools: ['Python', 'Pembelajaran mesin'], protocol: 'FinOps',
   }
 ];
